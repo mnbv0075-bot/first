@@ -390,7 +390,7 @@ footer p{margin:0}
     <g id="fplane"><use href="#pl" x="-26" y="-22" width="52" height="44"/></g>
   </svg>
   <div class="ftop" id="ftop">
-    <div class="fr"><div><b id="ffc"></b><small id="ffn"></small></div><svg viewBox="-26 -22 52 44" aria-hidden="true"><use href="#pl"/></svg><div><b id="ftc"></b><small id="ftn"></small></div></div>
+    <div class="fr"><div><b id="ffc"></b><small id="ffn"></small></div><svg viewBox="0 0 52 44" aria-hidden="true"><use href="#pl" width="52" height="44"/></svg><div><b id="ftc"></b><small id="ftn"></small></div></div>
     <div class="fph"><b id="fphase"></b><span id="fno"></span></div>
   </div>
   <div class="fbot" id="fbot">
@@ -661,7 +661,7 @@ function renderHero(){
   const sorted=cand.slice().sort((a,b)=>km(S.at,a[0])-km(S.at,b[0]));
   $('#dest').innerHTML='<optgroup label="열린 목적지">'+sorted.filter(c=>km(S.at,c[0])<=r).map(opt).join('')+'</optgroup>'+(sorted.some(c=>km(S.at,c[0])>r)?'<optgroup label="잠긴 목적지">'+sorted.filter(c=>km(S.at,c[0])>r).map(opt).join('')+'</optgroup>':'');
   const nt=nextTier();
-  $('#unl').textContent=nt?(nt[0]-S.trip)+'번 더 완주하면 '+nt[1].toLocaleString()+'km까지 갈 수 있어요.':'모든 목적지가 열렸어요.';
+  $('#unl').textContent=nt?(nt[0]-S.trip)+'번 더 완주하면 '+(nt[1]>=99999?'모든 목적지':nt[1].toLocaleString()+'km까지')+' 갈 수 있어요.':'모든 목적지가 열렸어요.';
   document.querySelectorAll('#mins button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.min===S.len.f)));
   if(document.activeElement!==$('#fmin'))$('#fmin').value=[25,50,90].includes(S.len.f)?'':S.len.f;
   $('#issue').disabled=!S.dest||!!S.fl||onBreak();
