@@ -2,49 +2,110 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## 공부일지 (`study-log/index.html`)
+# ✈️ 공부일지 — 세계여행 뽀모도로
 
-A single-file Korean study journal: a Pomodoro timer that adds up net study time (순공부시간), a to-do list for what to study, a study log of what was studied, and 7-day and per-subject bar charts. It has inline CSS and JS, no build step and no libraries. Open the file in a browser to run it.
+> 집중 한 번 = 비행 한 번. 끝까지 집중하면 다음 도시에 도착하고 도장이 찍혀요.
 
-It is published as a claude.ai artifact at https://claude.ai/artifact/D3r6bpxqdEDUsFVCrK7AXW (slug `61936885-af06-4ac0-b5d0-01a0f671b19d`).
-- The artifact declares the `db` and `user` capabilities.
-- To republish, use the artifacts tools (`publish_files` with the slug and current version). Republishing keeps the declaration.
-- If you remove the db code, publish first and then clear the declaration.
+| 항목 | 내용 |
+|---|---|
+| 파일 | `study-log/index.html` 하나 (CSS·JS 인라인, 빌드·라이브러리 없음) |
+| 실행 | 브라우저로 파일 열기 |
+| 배포 | https://claude.ai/artifact/D3r6bpxqdEDUsFVCrK7AXW |
+| 아티팩트 slug | `61936885-af06-4ac0-b5d0-01a0f671b19d` |
+| 선언된 기능 | `db`, `user` (다시 배포해도 유지됨) |
 
-### State
+---
 
-Everything is in one object `S`, normalized by `norm()` so older saved data still loads. Keep its keys stable.
-- `goal`: the daily target in minutes. `len {f,s,l}`: focus, short break and long break lengths in minutes. `auto`: whether the next phase starts automatically.
-- `subjects`: the subject list. A subject's color comes from its index in `COLORS`.
-- `todos`: `[{id,t,s,done,at,doneAt}]`. The list shows every undone item plus items done today. Undone items from earlier days get the "이월" (carried over) tag.
-- `days`: `{ 'YYYY-MM-DD': { logs: [{id,s,sec,note,at,src:'timer'|'manual'}] } }`. Net study time is the sum of `sec`.
-- `cur {s,note}`: the subject and note for the current timer session.
-- `timer {mode,run,end,left,cycle}`.
-- `pend`, `synced`: sync bookkeeping (see below).
+## 1. 화면 구성
 
-Dates are local date keys from `dk()`, never `toISOString`.
+```
+┌──────────────── 하늘 장면 (SVG) ────────────────┐
+│  공부일지                          2026년 12월 16일 │
+│        ☁        ✈ - - - - - - - ╮               │
+│   ● ICN                            ● NRT        │
+│  ▲▲▲ 산 ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲  │
+├──────────── 탑승권 카드 (하늘에 겹침) ───────────┤
+│  출발 ICN 서울   ── 편명 ST 001 ──   도착 NRT 도쿄 │
+│ - - - - - - - - - 절취선 - - - - - - - - - - - - │
+│  [집중 비행|짧은 휴식|긴 휴식]   │  오늘 순공부시간 │
+│  25:00                          │  목표 막대      │
+│  [이륙] [초기화] [건너뛰기]       │  과목 · 메모    │
+└─────────────────────────────────────────────────┘
+  여행 체크리스트(할 일)   │   비행 일지(공부 기록)
+  최근 7일 순공 막대       │   도착 도장 · 과목별 시간
+```
 
-### Timer
+| 모드 | 하늘 색 | 비행기 |
+|---|---|---|
+| 집중 비행 `f` | 낮 하늘 (파랑) | 경로를 따라 날아감. 위치 = 경과 시간 비율 |
+| 짧은 휴식 `s` | 노을 | 도착 도시 위에 멈춤 |
+| 긴 휴식 `l` | 밤하늘 + 별 | 도착 도시 위에 멈춤 |
 
-The timer is timestamp-based. While running it stores `end`, and `remain()` computes the time left, so a throttled background tab or a reload doesn't drift. A session that ended while the page was closed is credited on the next load.
-- `finish()` credits a full focus session and advances `cycle`. Every 4th focus session is followed by a long break.
-- `switchTo()` (used by reset and the mode tabs) and `skip()` credit any partial focus of 60 s or more through `credit()`.
-- Focus time that is paused but not yet credited still counts in today's total, through `liveSec()`.
+---
 
-### Storage
+## 2. 핵심 함수
 
-- **localStorage:** key `studylog` holds the whole `S`. It works everywhere, including when the file is opened locally.
-- **claude.ai db:** when `claude.use('db')` and `claude.use('user')` are available, data syncs to the user's private collection `data/users/<id>/`.
-  - Doc `meta` holds goal, len, auto, subjects and todos.
-  - One doc `d-YYYY-MM-DD` per day holds that day's logs.
-  - Call `mark(docName)` after every change. With db connected it debounces a `set` of that doc. Offline, it records the doc in `S.pend`.
-  - When `connect()` reads the collection:
-    - On the device's first sync it unions local and remote data by id.
-    - After that, remote data wins, except for docs listed in `pend`, which are uploaded.
-  - Never write before that read has answered.
+| 함수 | 하는 일 |
+|---|---|
+| `drawScene()` | 하늘을 그린다(경로·산·구름·별·도시). `ResizeObserver`가 크기 바뀔 때마다 호출 |
+| `placePlane()` | 남은 시간으로 비행기 위치·각도와 지나온 경로(`#trail`)를 갱신. 매 tick 호출 |
+| `go()` | 시작 / 일시정지 |
+| `finish()` | 집중 완료 → 전체 시간 기록 + 도착 도시(`to`) 저장, `trip`+1, 4번째마다 긴 휴식 |
+| `switchTo()` · `skip()` | 모드 변경. 1분 이상 한 집중은 `credit()`으로 기록 (도장은 없음) |
+| `connect()` | claude.ai 계정 저장소와 동기화 |
+| `mark(doc)` | 데이터를 바꾼 뒤 **반드시** 호출 → 로컬 저장 + 계정 저장 예약 |
 
-### Conventions
+타이머는 **종료 시각(`end`) 기준**이라 탭이 백그라운드여도 어긋나지 않고, 페이지를 닫은 사이 끝난 비행도 다시 열면 기록돼요.
 
-- User text is always passed through `esc()` before it goes into `innerHTML`.
-- Keep the `<meta name="claude:search">` description accurate when the page changes.
-- The design is a tomato-red timer band whose color changes with the mode (`--f`, `--s`, `--l`). Below it are white cards. A dark theme comes from `light-dark()` and `data-theme`.
+---
+
+## 3. 데이터 (`S` 객체)
+
+> ⚠️ 키 이름을 바꾸지 마세요. 저장된 데이터가 안 읽혀요. 새 키는 `DEF`에 기본값을 넣으면 `norm()`이 채워 줘요.
+
+| 키 | 형태 | 설명 |
+|---|---|---|
+| `goal` | 분 | 하루 목표 |
+| `len` | `{f,s,l}` 분 | 집중 / 짧은 휴식 / 긴 휴식 길이 |
+| `auto` | bool | 다음 단계 자동 시작 |
+| `trip` | 정수 | 지금까지 도착한 구간 수. 현재 위치 = `CITIES[trip % N]` |
+| `subjects` | 문자열 배열 | 과목. 색은 순서대로 `COLORS` |
+| `todos` | `{id,t,s,done,at,doneAt}[]` | 할 일. 안 끝난 건 다음 날 "이월" |
+| `days` | `{ 'YYYY-MM-DD': { logs } }` | 날짜별 기록 |
+| `logs[]` | `{id,s,sec,note,at,src,to?}` | `src`: `timer`/`manual`, `to`: 도착 도시 코드(완주한 비행만) |
+| `cur` | `{s,note}` | 이번 비행의 과목·메모 |
+| `timer` | `{mode,run,end,left,cycle}` | 타이머 상태 |
+| `pend`, `synced` | — | 동기화용 |
+
+- 날짜 키는 항상 `dk()`(로컬 날짜). `toISOString` 금지.
+- 세계일주 경로는 `CITIES` 배열(서울 → 도쿄 → … → 시드니 → 다시 서울). 순서를 바꾸면 현재 위치가 바뀌니 **끝에만 추가**하세요.
+
+---
+
+## 4. 저장 방식
+
+| 어디서 열었나 | 저장 위치 |
+|---|---|
+| 파일로 직접 | `localStorage` 키 `studylog` (그 브라우저에만) |
+| claude.ai 아티팩트 | 위 + 계정 비공개 저장소 `data/users/<id>/` |
+
+계정 저장소 문서:
+- `meta` → goal, len, auto, trip, subjects, todos
+- `d-YYYY-MM-DD` → 그날의 logs
+
+동기화 규칙:
+1. 저장소 읽기가 끝나기 전에는 절대 쓰지 않는다.
+2. 이 기기의 첫 동기화 → 로컬과 서버를 id 기준으로 합친다.
+3. 그 뒤엔 서버가 우선. 단, 오프라인 중 바꾼 문서(`pend`)는 로컬을 올린다.
+
+---
+
+## 5. 수정할 때 체크리스트
+
+- [ ] 사용자 텍스트는 `innerHTML`에 넣기 전에 `esc()`
+- [ ] 데이터 변경 뒤 `mark('meta')` 또는 `mark('d-날짜')`
+- [ ] 400px 폭(휴대폰)에서 가로 스크롤 없는지
+- [ ] 라이트/다크 테마 둘 다 읽히는지 (`light-dark()` 사용)
+- [ ] 애니메이션은 `prefers-reduced-motion`에서 꺼지는지
+- [ ] 페이지 내용이 바뀌면 `<meta name="claude:search">` 설명도 고치기
+- [ ] 배포: `publish_files`(slug + 현재 version) → GitHub push
