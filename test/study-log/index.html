@@ -4,111 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>공부일지</title>
-<meta name="claude:search" content="세계여행 컨셉의 공부일지. 뽀모도로 집중 한 번이 비행 한 번이 되어, 하늘 장면 위로 비행기가 출발 도시에서 도착 도시로 날아가고, 끝나면 서울에서 시작하는 세계일주 다음 도시에 도착 도장이 찍힌다. 탑승권 모양 카드에 남은 시간과 하루 순공부시간, 할 일 체크리스트, 공부 기록, 최근 7일 순공 막대가 있다. 스터디 플래너, 공부 타이머, 열품타 같은 순공 기록기.">
+<meta name="claude:search" content="비행기 여행 컨셉의 공부일지와 집중 타이머. 세계지도에서 목적지와 집중 시간, 과목을 고르면 탑승권이 나오고, 이륙하면 전체 화면 지도 위로 비행기가 실제 대권 항로를 따라 날아가며 남은 시간, 진행률, 도착 예정 시각과 기내 소음을 보여 준다. 착륙하면 도착 도장이 찍히고 라운지 휴식으로 뽀모도로 휴식을 한다. 할 일 체크리스트, 공부 기록, 하루 순공부시간과 7일 막대그래프가 함께 있는 스터디 플래너.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Outfit:wght@200;400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1524);--ink:light-dark(#14202e,#e8eef6);--mut:light-dark(#5d6b7a,#93a3b8);--line:light-dark(#dfe7ef,#26334a);--card:light-dark(#f1f6fb,#162034);--pass:light-dark(#ffffff,#172236);--sea:light-dark(#1769c2,#5aa9ff);--acc:light-dark(#e4493a,#ff7a66)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#122033,#e7edf6);--mut:light-dark(#5b6878,#93a2b7);--line:light-dark(#dde5ee,#25324a);--card:light-dark(#f1f5f9,#141d2e);--ocean:light-dark(#0d4a7e,#071a2e);--land:light-dark(#2b6ea6,#173a60);--sea:light-dark(#1565c0,#5aa9ff);--acc:light-dark(#e4503a,#ff7a59)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
 h2{font-size:22px;line-height:1.2;margin:0 0 14px;font-weight:700}
 .num{font-family:Outfit,"Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;font-size:16px;width:100%}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:0 20px;min-height:48px;font-weight:700;flex:0 0 auto}
+.ghost{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:0 18px;min-height:48px;font-weight:500}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{color:#10192a}}
+:root[data-theme=dark] .btn{color:#10192a}
 
-/* 하늘 */
-.sky{position:relative;height:clamp(280px,46vh,440px);color:#fff;transition:background .8s}
-.top[data-mode=f] .sky{background:linear-gradient(light-dark(#1f78d1,#081a36),light-dark(#6db7f0,#16375f) 62%,light-dark(#cbe9fd,#2a5582))}
-.top[data-mode=s] .sky{background:linear-gradient(light-dark(#4d62b8,#1b1c45),light-dark(#f2906c,#7c476b) 62%,light-dark(#ffd8a8,#b36a5d))}
-.top[data-mode=l] .sky{background:linear-gradient(#0b1533,#22346a 62%,#3a4c85)}
-.sky svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.sky .hd{position:absolute;top:0;left:0;right:0;z-index:1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;padding-top:clamp(20px,3vw,36px)}
-.sky .hd p{margin:0;opacity:.92;text-shadow:0 1px 6px rgba(0,0,0,.25)}
-.sky h1{text-shadow:0 2px 12px rgba(0,0,0,.2)}
-#stars circle{fill:#fff}
-#stars{opacity:0;transition:opacity .8s}
-.top[data-mode=l] #stars{opacity:.9}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #stars{opacity:.7}}
-:root[data-theme=dark] #stars{opacity:.7}
-.cloud{fill:#fff;opacity:.85;animation:drift 26s ease-in-out infinite alternate}
-.cloud.c2{opacity:.6;animation-duration:34s;animation-delay:-9s}
-.cloud.c3{opacity:.7;animation-duration:30s;animation-delay:-17s}
-.top[data-mode=l] .cloud{opacity:.18}
-@keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
-.bob{animation:bob 3s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-3px)}}
-#route{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:2 9;stroke-linecap:round;opacity:.85}
-#trail{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
-.mt1{fill:rgba(12,32,70,.22)}.mt2{fill:rgba(12,32,70,.38)}
-.top[data-mode=l] .mt1{fill:rgba(0,0,0,.3)}.top[data-mode=l] .mt2{fill:rgba(0,0,0,.45)}
-.city circle{fill:#fff}
-.city .ring{fill:none;stroke:#fff;stroke-width:2;opacity:.6}
-.city text{fill:#fff;text-anchor:middle;font-family:Outfit,"Noto Sans KR",sans-serif}
-.city .code{font-size:20px;font-weight:800}
-.city .nm{font-size:13px;font-weight:500;opacity:.92}
+/* 지도 공통 */
+.land{fill:var(--land);stroke:var(--ocean);stroke-width:.6;vector-effect:non-scaling-stroke}
+.grat{fill:none;stroke:rgba(255,255,255,.07);stroke-width:1;vector-effect:non-scaling-stroke}
+.pin{fill:#fff;opacity:.55;cursor:pointer}
+.pin.lock{opacity:.18;cursor:not-allowed}
+.pin.now{fill:var(--acc);opacity:1}
+.pin.dest{fill:#fff;opacity:1}
+.pinlab{fill:#fff;font-family:Outfit,"Noto Sans KR",sans-serif;font-weight:600;paint-order:stroke;stroke:var(--ocean);stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.prev{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:4 5;vector-effect:non-scaling-stroke;stroke-linecap:round}
 
-/* 탑승권 */
-.pass{position:relative;z-index:2;margin-top:-56px;padding-bottom:0}
-.card-p{--p:clamp(18px,3vw,32px);background:var(--pass);border-radius:22px;padding:var(--p);box-shadow:0 18px 48px rgba(10,30,60,.18)}
-.route{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 18px}
-.route .pt{display:grid}
-.route .pt:last-child{text-align:right}
-.route small{color:var(--mut);font-size:13px}
-.route b{font-family:Outfit,sans-serif;font-size:clamp(34px,6vw,52px);font-weight:800;line-height:1;letter-spacing:-.01em}
-.route .pt span{font-weight:500}
-.mid{display:grid;justify-items:center;gap:4px;color:var(--mut);font-size:14px;text-align:center}
-.mid .ln{width:100%;height:2px;background:repeating-linear-gradient(90deg,var(--mut) 0 6px,transparent 6px 12px);position:relative;opacity:.7}
-.mid svg{width:28px;height:28px;fill:var(--sea)}
-.perf{position:relative;border-top:2px dashed var(--line);margin:var(--p) calc(-1*var(--p))}
-.perf::before,.perf::after{content:"";position:absolute;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--bg)}
-.perf::before{left:-13px}.perf::after{right:-13px}
-.body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
-@media(max-width:800px){.body{grid-template-columns:minmax(0,1fr)}}
-.clock{display:grid;gap:14px;align-content:start}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);padding:5px;border-radius:999px;justify-self:start}
-.tabs button{border:0;background:none;padding:9px 16px;min-height:44px;border-radius:999px;font-weight:500;color:var(--mut)}
-.tabs button[aria-pressed=true]{background:var(--sea);color:#fff}
-.lab{color:var(--mut);font-size:15px}
-.lab b{color:var(--ink)}
-#time{font-size:clamp(68px,13vw,112px);font-weight:200;line-height:.95;letter-spacing:-.03em}
-.dots{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:14px}
-.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--sea)}
-.dots i.on{background:var(--sea)}
-.ctrl{display:flex;gap:10px;flex-wrap:wrap}
-.ctrl button{min-height:50px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:500}
-.ctrl #go{background:var(--acc);border-color:var(--acc);color:#fff;min-width:150px;font-weight:700;font-size:18px}
-.side{display:grid;gap:20px;align-content:start}
-.big{font-size:clamp(48px,8vw,72px);font-weight:400;line-height:1;letter-spacing:-.02em}
-.big small{font-size:.4em;margin:0 .15em 0 .05em;color:var(--mut)}
+/* 히어로: 체크인 */
+.hero{background:var(--ocean);color:#fff}
+.hero .hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;margin-bottom:clamp(14px,2vw,24px)}
+.hero .hd p{margin:0;opacity:.85}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.mapw{position:relative}
+#hmap{width:100%;height:auto;display:block;aspect-ratio:900/370}
+.maphint{margin:8px 0 0;font-size:14px;opacity:.8}
+.chk{background:var(--bg);color:var(--ink);border-radius:20px;padding:clamp(18px,2.4vw,28px);display:grid;gap:16px;box-shadow:0 20px 50px rgba(0,10,30,.3)}
+.chk h2{margin:0}
+.fld{display:grid;gap:6px}
+.fld>span{font-weight:500;font-size:15px}
+.here{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.here b{font-family:Outfit,sans-serif;font-size:28px;font-weight:800;line-height:1}
+.here small{color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:0 16px;min-height:44px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.chips input{width:6.5em;flex:none}
+.two{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px}
+.unl{font-size:14px;color:var(--mut);margin:0}
+#issue{width:100%;min-height:54px;font-size:18px}
+
+/* 오늘 요약 */
+.today{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:end}
+@media(max-width:760px){.today{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(48px,8vw,76px);font-weight:400;line-height:1;letter-spacing:-.02em}
+.big small{font-size:.38em;margin:0 .15em 0 .05em;color:var(--mut)}
 .goal{height:12px;background:var(--card);border-radius:99px;overflow:hidden;margin-top:12px}
 .goal b{display:block;height:100%;background:linear-gradient(90deg,var(--sea),var(--acc));border-radius:99px;transition:width .4s}
 .meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin-top:8px;color:var(--mut);font-size:15px}
-.now{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px}
-.now label{grid-column:1/-1;font-weight:500;font-size:15px}
-input,select{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;font-size:16px;width:100%}
-details.set{border-top:1px solid var(--line);padding-top:12px}
-details.set summary{cursor:pointer;font-weight:500;min-height:32px}
-.sets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
-.sets label{display:grid;gap:4px;font-size:14px}
-@media(max-width:480px){.sets{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px}
-.chk input{width:20px;height:20px;min-height:0;accent-color:var(--sea)}
-.subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.subs span{display:inline-flex;align-items:center;gap:2px;background:var(--card);border-radius:99px;padding:2px 2px 2px 12px;font-size:14px}
-.subs button{border:0;background:none;width:32px;height:32px;border-radius:50%;color:var(--mut)}
-.addsub{display:flex;gap:8px;margin-top:10px}
-.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:0 18px;min-height:46px;font-weight:700;flex:0 0 auto}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn,:root:not([data-theme=light]) .ctrl #go{color:#14202e}}
-:root[data-theme=dark] .btn,:root[data-theme=dark] .ctrl #go{color:#14202e}
+.kv b{display:block;font-size:34px;font-weight:400;line-height:1.1}
+.kv span{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:8px;align-items:center;margin-top:6px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--sea)}
+.dots i.on{background:var(--sea)}
 
-/* 아래 영역 */
+/* 목록 */
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,40px);align-items:start}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border-radius:18px;padding:clamp(18px,2.5vw,28px)}
@@ -159,96 +127,166 @@ button.bar:hover,.bar.sel{background:var(--card)}
 .wk b{font-size:30px;font-weight:400;line-height:1.1}
 .wk span{color:var(--mut);font-size:14px}
 .stamps{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
-.stamp{width:92px;height:92px;border-radius:50%;border:3px solid currentColor;display:grid;place-content:center;text-align:center;line-height:1.1;position:relative}
+.stamp{width:92px;height:92px;border-radius:50%;border:3px solid currentColor;display:grid;place-content:center;text-align:center;line-height:1.1;position:relative;flex:none}
 .stamp::before{content:"";position:absolute;inset:4px;border:1.5px dashed currentColor;border-radius:50%;opacity:.6}
 .stamp b{font-family:Outfit,sans-serif;font-size:24px;font-weight:800}
 .stamp span{font-size:12px;font-weight:700}
-.stamp em{font-style:normal;font-size:11px;opacity:.8}
+.stamp em{font-style:normal;font-size:11px;opacity:.85}
+details.set{margin-top:8px}
+details.set summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.sets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.sets label{display:grid;gap:4px;font-size:14px}
+@media(max-width:560px){.sets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ck{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px}
+.ck input{width:20px;height:20px;min-height:0;accent-color:var(--sea)}
+.subs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.subs span{display:inline-flex;align-items:center;gap:2px;background:var(--card);border-radius:99px;padding:2px 2px 2px 12px;font-size:14px}
+.subs button{border:0;background:none;width:32px;height:32px;border-radius:50%;color:var(--mut)}
+.addsub{display:flex;gap:8px;margin-top:10px;max-width:420px}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 footer p{margin:0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:9;max-width:calc(100% - 32px)}
+
+/* 탑승권 */
+.modal{position:fixed;inset:0;z-index:30;background:rgba(3,10,22,.62);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal[hidden]{display:none}
+.pass{width:min(100%,720px);display:grid;grid-template-columns:minmax(0,1fr) 190px;filter:drop-shadow(0 24px 50px rgba(0,0,0,.35))}
+@media(max-width:620px){.pass{grid-template-columns:minmax(0,1fr)}}
+.pmain,.pstub{background:#fff;color:#122033;padding:24px}
+.pmain{border-radius:18px 0 0 18px;display:grid;gap:16px}
+.pstub{border-radius:0 18px 18px 0;border-left:2px dashed #c9d4e0;display:grid;gap:10px;align-content:start;transition:transform .7s cubic-bezier(.5,0,.6,1),opacity .7s}
+@media(max-width:620px){.pmain{border-radius:18px 18px 0 0}.pstub{border-radius:0 0 18px 18px;border-left:0;border-top:2px dashed #c9d4e0}}
+.pass.torn .pstub{transform:translate(60px,120px) rotate(14deg);opacity:0}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#5b6878;font-size:14px;border-bottom:1px solid #e3e9f0;padding-bottom:10px}
+.ptop b{color:#e4503a;font-size:16px}
+.proute{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.proute b{display:block;font-family:Outfit,sans-serif;font-size:clamp(38px,8vw,56px);font-weight:800;line-height:1}
+.proute .r{text-align:right}
+.proute svg{width:100%;height:28px;fill:#1565c0}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px}
+.pgrid div,.pstub div{display:grid}
+.pgrid small,.pstub small{color:#5b6878;font-size:13px}
+.pgrid b,.pstub b{font-size:17px}
+.bars-code{height:44px;background:repeating-linear-gradient(90deg,#122033 0 2px,transparent 2px 4px,#122033 4px 7px,transparent 7px 9px,#122033 9px 10px,transparent 10px 13px);border-radius:3px;opacity:.85}
+.pact{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px;width:min(100%,720px)}
+.pact .btn{min-width:200px}
+.pact .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+
+/* 비행 화면 */
+.fly{position:fixed;inset:0;z-index:20;background:#061629;color:#fff;overflow:hidden}
+.fly[hidden]{display:none}
+#fmap{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fly .land{fill:#163556;stroke:#061629}
+.fly .pinlab{stroke:#061629}
+#froute{fill:none;stroke:rgba(255,255,255,.55);stroke-width:2;stroke-dasharray:3 7;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#ftrail{fill:none;stroke:#ff7a59;stroke-width:3.5;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+#fplane use{fill:#fff}
+.fcity{fill:#fff}
+.ftop,.fbot{position:absolute;left:0;right:0;padding:clamp(14px,2.5vw,28px) max(16px,4vw);display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.ftop{top:0;background:linear-gradient(rgba(6,22,41,.85),rgba(6,22,41,0));align-items:flex-start}
+.fbot{bottom:0;background:linear-gradient(rgba(6,22,41,0),rgba(6,22,41,.92) 45%)}
+.ftop>*,.fbot>*{pointer-events:auto}
+.fr{display:flex;align-items:center;gap:12px}
+.fr b{font-family:Outfit,sans-serif;font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1}
+.fr small{display:block;font-size:13px;opacity:.8}
+.fr svg{width:26px;height:26px;fill:#ff7a59}
+.fph{text-align:right}
+.fph b{display:block;font-size:18px}
+.fph span{opacity:.8;font-size:14px}
+#ftime{font-size:clamp(72px,15vw,140px);font-weight:200;line-height:.9;letter-spacing:-.03em}
+.finfo{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;opacity:.9;font-size:15px}
+.fpct{height:6px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;margin-top:12px;width:min(520px,80vw)}
+.fpct b{display:block;height:100%;background:#ff7a59;border-radius:99px}
+.fctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;max-width:620px}
+.fctl button{border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;min-height:44px;padding:0 16px;font-weight:500}
+.fctl button[aria-pressed=true]{background:#fff;color:#061629;border-color:#fff}
+.fctl #fpause{background:#ff7a59;border-color:#ff7a59;color:#10192a;font-weight:700;min-width:110px}
+.fctl input[type=range]{width:110px;min-height:44px;padding:0;border:0;background:none;accent-color:#ff7a59}
+.fly.pure .ftop,.fly.pure .fbot{opacity:0;pointer-events:none}
+.fly.pure .ftop *,.fly.pure .fbot *{pointer-events:none}
+.ftop,.fbot{transition:opacity .4s}
+.fpanel{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(6,22,41,.55);overflow:auto}
+.fpanel[hidden]{display:none}
+.fcard{background:#fff;color:#122033;border-radius:22px;padding:clamp(20px,3vw,32px);width:min(100%,520px);display:grid;gap:14px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.fcard h2{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.1}
+.fcard p{margin:0;color:#5b6878}
+.fcard input,.fcard textarea{background:#fff;border-color:#d5deea;color:#122033}
+.fcard .ghost{background:#fff;border-color:#d5deea;color:#122033}
+.fcard .btn{color:#fff}
+.lrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lrow .stamp{color:#e4503a;transform:rotate(-8deg);width:104px;height:104px}
+.lst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;flex:1}
+.lst div{display:grid}.lst small{color:#5b6878;font-size:13px}.lst b{font-size:17px}
+.fbtns{display:flex;flex-wrap:wrap;gap:8px}
+.fbtns>*{flex:1 1 12em}
+.brk{text-align:center;display:grid;gap:10px;justify-items:center}
+.brk .lbl{font-size:18px;opacity:.9}
+.brk .num{font-size:clamp(72px,16vw,140px);font-weight:200;line-height:.95}
+.brk .dots i{border-color:#fff}.brk .dots i.on{background:#fff}
+.mini{position:sticky;top:0;z-index:15;background:#061629;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px max(16px,5vw)}
+.mini[hidden]{display:none}
+.mini b{font-family:Outfit,sans-serif}
+.mini button{border:0;background:#ff7a59;color:#10192a;border-radius:999px;min-height:40px;padding:0 16px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:40;max-width:calc(100% - 32px)}
 .toast[hidden]{display:none}
 .toast button{border:0;background:none;color:var(--bg);font-weight:700;text-decoration:underline;min-height:40px;padding:0 10px}
+.toast button[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<section class="top" id="top" data-mode="f">
-  <div class="sky" id="skyw">
-    <svg id="sky" aria-hidden="true">
-      <g id="stars"></g>
-      <g id="clouds"></g>
-      <path class="mt1" id="mt1"/><path class="mt2" id="mt2"/>
-      <path id="route"/><path id="trail"/>
-      <g class="city" id="cA"><circle class="ring" r="11"/><circle r="5"/><text class="code" y="34" id="cAc">ICN</text><text class="nm" y="51" id="cAn">서울</text></g>
-      <g class="city" id="cB"><circle class="ring" r="11"/><circle r="5"/><text class="code" y="34" id="cBc">NRT</text><text class="nm" y="51" id="cBn">도쿄</text></g>
-      <g id="plane"><g class="bob"><g id="pls">
-        <path d="M24 2 L10 -1 L0 -19 L-6 -19 L-1 -1 L-13 -1 L-18 -9 L-22 -9 L-19 2 Z" fill="rgba(0,20,50,.18)" transform="translate(3 9)"/>
-        <path d="M24 0 C24 -2 21 -3 18 -3 L9 -3 L-1 -20 L-7 -20 L-2 -3 L-13 -3 L-18 -10 L-22 -10 L-19 0 L-22 10 L-18 10 L-13 3 L-2 3 L-7 20 L-1 20 L9 3 L18 3 C21 3 24 2 24 0 Z" fill="#fff"/>
-        <path d="M9 -3 L-1 -20 L-4 -20 L3 -3 Z M9 3 L-1 20 L-4 20 L3 3 Z" fill="#d6e4f2"/>
-      </g></g></g>
-    </svg>
-    <div class="hd band wrap" style="padding-bottom:0"><h1>공부일지</h1><p id="today"></p></div>
-  </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="pl" viewBox="-26 -22 52 44"><path d="M24 0 C24 -2 21 -3 18 -3 L9 -3 L-1 -20 L-7 -20 L-2 -3 L-13 -3 L-18 -10 L-22 -10 L-19 0 L-22 10 L-18 10 L-13 3 L-2 3 L-7 20 L-1 20 L9 3 L18 3 C21 3 24 2 24 0 Z"/></symbol></defs></svg>
 
-  <div class="pass band">
-    <div class="wrap card-p">
-      <div class="route">
-        <div class="pt"><small>출발</small><b id="fromC">ICN</b><span id="fromN">서울</span></div>
-        <div class="mid"><span id="flno">편명 ST 001</span><span class="ln"></span><svg viewBox="-26 -22 52 44" aria-hidden="true"><path d="M24 0 C24 -2 21 -3 18 -3 L9 -3 L-1 -20 L-7 -20 L-2 -3 L-13 -3 L-18 -10 L-22 -10 L-19 0 L-22 10 L-18 10 L-13 3 L-2 3 L-7 20 L-1 20 L9 3 L18 3 C21 3 24 2 24 0 Z"/></svg><span id="dist"></span></div>
-        <div class="pt"><small>도착</small><b id="toC">NRT</b><span id="toN">도쿄</span></div>
+<div class="mini" id="mini" hidden><span id="minitxt"></span><button type="button" id="minigo">비행 화면으로</button></div>
+
+<section class="hero band">
+  <div class="wrap">
+    <div class="hd"><h1>공부일지</h1><p id="today"></p></div>
+    <div class="hgrid">
+      <div class="mapw">
+        <svg id="hmap" viewBox="0 25 900 370" role="img" aria-label="목적지를 고르는 세계지도">
+          <path class="grat" id="hgrat"/><path class="land" id="hland"/>
+          <path class="prev" id="hprev"/>
+          <g id="hpins"></g>
+        </svg>
+        <p class="maphint">지도에서 점을 눌러 목적지를 골라도 돼요. 흐린 점은 비행을 더 하면 열려요.</p>
       </div>
-      <div class="perf"></div>
-      <div class="body">
-        <div class="clock">
-          <div class="tabs" role="group" aria-label="타이머 모드">
-            <button type="button" data-m="f" id="m-f">집중 비행</button>
-            <button type="button" data-m="s" id="m-s">짧은 휴식</button>
-            <button type="button" data-m="l" id="m-l">긴 휴식</button>
-          </div>
-          <div class="lab" id="mlab">탑승 대기 중</div>
-          <div class="num" id="time" role="timer" aria-live="off">25:00</div>
-          <div class="dots" id="dots"></div>
-          <div class="ctrl">
-            <button type="button" id="go">이륙</button>
-            <button type="button" id="rst">초기화</button>
-            <button type="button" id="skp">건너뛰기</button>
+      <form class="chk" id="chk">
+        <h2>체크인</h2>
+        <div class="fld"><span>지금 있는 곳</span><div class="here"><b id="hereC">ICN</b><span id="hereN">서울</span><small id="hereS"></small></div></div>
+        <label class="fld"><span>목적지</span><select id="dest"></select></label>
+        <div class="fld"><span>집중 시간</span>
+          <div class="chips" id="mins" role="group" aria-label="집중 시간">
+            <button type="button" data-min="25">25분</button><button type="button" data-min="50">50분</button><button type="button" data-min="90">90분</button>
+            <input type="number" id="fmin" min="5" max="180" aria-label="직접 입력(분)" placeholder="직접">
           </div>
         </div>
-        <div class="side">
-          <div>
-            <div>오늘 순공부시간</div>
-            <div class="big num" id="net">0<small>시간</small>0<small>분</small></div>
-            <div class="goal" role="progressbar" aria-label="목표 달성률" id="goalbar"><b id="goalfill" style="width:0"></b></div>
-            <div class="meta"><span id="goaltxt"></span><span id="poms"></span></div>
-          </div>
-          <div class="now">
-            <label for="cur-note">이번 비행에서 공부할 것</label>
-            <select id="cur-s" aria-label="과목"></select>
-            <input type="text" id="cur-note" placeholder="예: ROS 2 토픽 통신 복습" autocomplete="off">
-          </div>
-          <details class="set" id="set">
-            <summary>타이머 설정과 과목</summary>
-            <div class="sets">
-              <label>집중(분)<input type="number" id="len-f" min="1" max="180"></label>
-              <label>짧은 휴식<input type="number" id="len-s" min="1" max="60"></label>
-              <label>긴 휴식<input type="number" id="len-l" min="1" max="90"></label>
-              <label>하루 목표(분)<input type="number" id="goal" min="10" max="1440" step="10"></label>
-            </div>
-            <label class="chk"><input type="checkbox" id="auto">끝나면 다음 단계 자동 시작</label>
-            <div class="subs" id="subs"></div>
-            <form class="addsub" id="subf"><input type="text" id="subn" placeholder="새 과목" maxlength="20" autocomplete="off"><button class="btn">추가</button></form>
-          </details>
+        <div class="fld"><span>좌석 · 이번 비행에서 공부할 것</span>
+          <div class="two"><select id="cur-s" aria-label="과목"></select><input type="text" id="cur-note" placeholder="예: ROS 2 토픽 통신 복습" autocomplete="off"></div>
         </div>
-      </div>
+        <button class="btn" id="issue">탑승권 받기</button>
+        <p class="unl" id="unl"></p>
+      </form>
     </div>
   </div>
 </section>
 
 <section class="band">
+  <div class="wrap today">
+    <div>
+      <div>오늘 순공부시간</div>
+      <div class="big num" id="net">0<small>시간</small>0<small>분</small></div>
+      <div class="goal" role="progressbar" aria-label="목표 달성률" id="goalbar"><b id="goalfill" style="width:0"></b></div>
+      <div class="meta"><span id="goaltxt"></span></div>
+    </div>
+    <div class="kv"><b class="num" id="nfl">0회</b><span>오늘 완주한 비행</span></div>
+    <div class="kv"><span>다음 긴 휴식까지</span><div class="dots" id="dots"></div></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
   <div class="wrap cols">
     <div class="card todo">
-      <h2>여행 체크리스트 · 오늘 할 일</h2>
+      <h2>체크리스트 · 오늘 할 일</h2>
       <form class="row" id="tf">
         <input type="text" id="tt" placeholder="무엇을 할 건가요?" autocomplete="off" style="flex:3 1 12em">
         <select id="ts" aria-label="할 일 과목"></select>
@@ -265,7 +303,7 @@ footer p{margin:0}
       <form class="mf" id="mf">
         <select id="ms" aria-label="기록 과목"></select>
         <input type="number" id="mm" min="1" max="720" placeholder="분" aria-label="공부한 시간(분)">
-        <input type="text" class="n" id="mn" placeholder="무엇을 공부했나요?" autocomplete="off">
+        <input type="text" class="n" id="mn" placeholder="타이머 없이 공부한 것" autocomplete="off">
         <button class="btn">기록</button>
       </form>
       <ul id="ll"></ul>
@@ -281,17 +319,133 @@ footer p{margin:0}
       <div class="bars" id="week"></div>
     </div>
     <div>
-      <h2 id="sth">도착 도장</h2>
+      <h2 id="sth">여권 도장</h2>
       <div class="stamps" id="stamps"></div>
       <h2 id="subh">과목별 시간</h2>
       <div class="bars" id="bysub"></div>
     </div>
+  </div>
+  <div class="wrap">
+    <details class="set" id="set">
+      <summary>설정 · 휴식, 목표, 과목, 출발 공항</summary>
+      <div class="sets">
+        <label>짧은 휴식(분)<input type="number" id="len-s" min="1" max="60"></label>
+        <label>긴 휴식(분)<input type="number" id="len-l" min="1" max="90"></label>
+        <label>하루 목표(분)<input type="number" id="goal" min="10" max="1440" step="10"></label>
+        <label>지금 있는 공항<select id="home"></select></label>
+      </div>
+      <label class="ck"><input type="checkbox" id="auto">착륙하면 라운지 휴식 자동 시작</label>
+      <div class="subs" id="subs"></div>
+      <form class="addsub" id="subf"><input type="text" id="subn" placeholder="새 과목(좌석)" maxlength="20" autocomplete="off"><button class="btn">추가</button></form>
+    </details>
   </div>
 </section>
 
 <footer class="band" style="padding-block:20px">
   <p class="wrap" id="sync">이 브라우저에 저장됩니다.</p>
 </footer>
+
+<!-- 탑승권 -->
+<div class="modal" id="pm" hidden role="dialog" aria-modal="true" aria-label="탑승권">
+  <div>
+    <div class="pass" id="pass">
+      <div class="pmain">
+        <div class="ptop"><b>탑승권</b><span id="pno"></span></div>
+        <div class="proute">
+          <div><b id="pfc"></b><span id="pfn"></span></div>
+          <svg viewBox="0 0 200 28" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><line x1="0" y1="14" x2="200" y2="14" stroke="#c9d4e0" stroke-width="2" stroke-dasharray="4 5"/><use href="#pl" x="84" y="0" width="32" height="28"/></svg>
+          <div class="r"><b id="ptc"></b><span id="ptn"></span></div>
+        </div>
+        <div class="pgrid">
+          <div><small>탑승 시각</small><b class="num" id="pbt"></b></div>
+          <div><small>도착 예정</small><b class="num" id="peta"></b></div>
+          <div><small>집중 시간</small><b id="pdur"></b></div>
+          <div><small>좌석 등급</small><b id="psub"></b></div>
+          <div><small>게이트</small><b class="num" id="pgate"></b></div>
+          <div><small>좌석</small><b class="num" id="pseat"></b></div>
+        </div>
+        <p style="margin:0;color:#5b6878;font-size:14px" id="pkm"></p>
+      </div>
+      <div class="pstub">
+        <div><small>편명</small><b class="num" id="sno"></b></div>
+        <div><small>구간</small><b class="num" id="sroute"></b></div>
+        <div><small>좌석</small><b class="num" id="sseat"></b></div>
+        <div class="bars-code"></div>
+      </div>
+    </div>
+    <div class="pact">
+      <button type="button" class="btn" id="tear">탑승권 뜯고 이륙</button>
+      <button type="button" class="ghost" id="now">바로 이륙</button>
+      <button type="button" class="ghost" id="cancel">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 비행 화면 -->
+<div class="fly" id="fly" hidden role="dialog" aria-label="비행 중">
+  <svg id="fmap" preserveAspectRatio="xMidYMid slice">
+    <path class="grat" id="fgrat"/><path class="land" id="fland"/>
+    <path id="froute"/><path id="ftrail"/>
+    <g id="fpins"></g>
+    <g id="fplane"><use href="#pl" x="-26" y="-22" width="52" height="44"/></g>
+  </svg>
+  <div class="ftop" id="ftop">
+    <div class="fr"><div><b id="ffc"></b><small id="ffn"></small></div><svg viewBox="-26 -22 52 44" aria-hidden="true"><use href="#pl"/></svg><div><b id="ftc"></b><small id="ftn"></small></div></div>
+    <div class="fph"><b id="fphase"></b><span id="fno"></span></div>
+  </div>
+  <div class="fbot" id="fbot">
+    <div>
+      <div class="num" id="ftime" role="timer">25:00</div>
+      <div class="fpct"><b id="fpb" style="width:0"></b></div>
+      <div class="finfo"><span id="fpct"></span><span id="feta"></span><span id="falt"></span><span id="fkm"></span></div>
+    </div>
+    <div class="fctl">
+      <button type="button" id="fpause">일시정지</button>
+      <button type="button" id="fnoise" aria-pressed="false">기내 소음</button>
+      <input type="range" id="fvol" min="0" max="1" step="0.05" aria-label="기내 소음 크기">
+      <button type="button" id="fzoom" aria-pressed="false">전체 지도</button>
+      <button type="button" id="fpure">순수 모드</button>
+      <button type="button" id="ffull">전체 화면</button>
+      <button type="button" id="fhide">메인 보기</button>
+      <button type="button" id="fland2">착륙</button>
+    </div>
+  </div>
+  <!-- 중간 착륙 확인 -->
+  <div class="fpanel" id="pq" hidden>
+    <div class="fcard">
+      <h2>지금 착륙할까요?</h2>
+      <p id="pqtxt"></p>
+      <div class="fbtns"><button type="button" class="btn" id="pqno">계속 비행</button><button type="button" class="ghost" id="pqyes">착륙하기</button></div>
+    </div>
+  </div>
+  <!-- 도착 -->
+  <div class="fpanel" id="arr" hidden>
+    <div class="fcard">
+      <h2 id="arrh">무사히 도착했어요</h2>
+      <div class="lrow">
+        <div class="stamp" id="arrst"></div>
+        <div class="lst">
+          <div><small>구간</small><b class="num" id="arrr"></b></div>
+          <div><small>집중 시간</small><b id="arrd"></b></div>
+          <div><small>좌석 등급</small><b id="arrs"></b></div>
+          <div><small>도착 시각</small><b class="num" id="arrt"></b></div>
+        </div>
+      </div>
+      <label class="fld"><span>이번 비행에서 공부한 것</span><textarea id="arrn" rows="2" placeholder="배운 것, 끝낸 것을 짧게 적어 두세요"></textarea></label>
+      <p id="arrtot"></p>
+      <div class="fbtns"><button type="button" class="btn" id="brk"></button><button type="button" class="ghost" id="arrhome">휴식 없이 메인으로</button></div>
+    </div>
+  </div>
+  <!-- 라운지 휴식 -->
+  <div class="fpanel" id="lounge" hidden>
+    <div class="brk">
+      <div class="lbl" id="lglbl"></div>
+      <div class="num" id="lgtime">05:00</div>
+      <div class="dots" id="lgdots"></div>
+      <div class="fbtns" style="width:min(100%,420px);margin-top:10px"><button type="button" class="btn" id="lgend">휴식 끝내기</button></div>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast" hidden role="status"><span id="tmsg"></span><button type="button" id="undo">되돌리기</button></div>
 
@@ -301,22 +455,44 @@ const KEY='studylog';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const kd=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addDay=(k,n)=>{const d=kd(k);d.setDate(d.getDate()+n);return dk(d)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const WD='일월화수목금토';
 const dayLab=k=>{const d=kd(k);return (d.getMonth()+1)+'/'+d.getDate()+' ('+WD[d.getDay()]+')'};
-const COLORS=['#e4493a','#1769c2','#0f8a7e','#b5740b','#8a3fa0','#c2417a','#4f6b2a','#5a5f66'];
-/* 세계일주 경로: 서울에서 서쪽으로 돌아 다시 서울 */
-const CITIES=[['ICN','서울'],['NRT','도쿄'],['HKG','홍콩'],['BKK','방콕'],['SIN','싱가포르'],['DEL','델리'],['DXB','두바이'],['CAI','카이로'],['IST','이스탄불'],['ATH','아테네'],['FCO','로마'],['BCN','바르셀로나'],['CDG','파리'],['LHR','런던'],['JFK','뉴욕'],['MEX','멕시코시티'],['LAX','로스앤젤레스'],['HNL','호놀룰루'],['SYD','시드니']];
-const N=CITIES.length;
-const city=i=>CITIES[((i%N)+N)%N];
+const COLORS=['#e4503a','#1565c0','#0f8a7e','#b5740b','#8a3fa0','#c2417a','#4f6b2a','#5a5f66'];
+
+/* 공항: 코드, 이름, 위도, 경도 */
+const CITIES=[['ICN','서울',37.46,126.44],['CJU','제주',33.51,126.49],['PUS','부산',35.18,128.94],['NRT','도쿄',35.77,140.39],['KIX','오사카',34.43,135.23],['PVG','상하이',31.14,121.81],['TPE','타이베이',25.08,121.23],['HKG','홍콩',22.31,113.91],['SGN','호찌민',10.82,106.65],['BKK','방콕',13.69,100.75],['SIN','싱가포르',1.36,103.99],['DEL','델리',28.56,77.10],['DXB','두바이',25.25,55.36],['CAI','카이로',30.12,31.41],['IST','이스탄불',41.26,28.74],['ATH','아테네',37.94,23.94],['FCO','로마',41.80,12.25],['BCN','바르셀로나',41.30,2.08],['CDG','파리',49.01,2.55],['LHR','런던',51.47,-0.45],['JNB','요하네스버그',-26.14,28.24],['JFK','뉴욕',40.64,-73.78],['YVR','밴쿠버',49.19,-123.18],['LAX','로스앤젤레스',33.94,-118.41],['MEX','멕시코시티',19.44,-99.07],['GRU','상파울루',-23.43,-46.47],['HNL','호놀룰루',21.32,-157.92],['SYD','시드니',-33.95,151.18],['AKL','오클랜드',-37.01,174.79]];
+const CT={};CITIES.forEach(c=>{CT[c[0]]={c:c[0],n:c[1],lat:c[2],lng:c[3]}});
+const cname=c=>CT[c]?CT[c].n:c;
+/* 해제 단계: 비행 횟수에 따라 갈 수 있는 거리 */
+const TIERS=[[0,3500],[3,9000],[8,99999]];
+const reach=()=>{let r=0;TIERS.forEach(([n,km])=>{if(S.trip>=n)r=km});return r};
+const nextTier=()=>TIERS.find(([n])=>S.trip<n);
+
+/* 지도 투영: jsvectormap world(밀러, 중앙 경선 11.5) 좌표계 */
+const MW=900,MH=440.70631074413296,BX0=-20004297.151525836,BX1=20026572.39474939,BY0=-12671671.123330014,BY1=6930392.025135122,RE=6381372,RD=Math.PI/180,CM=11.5;
+const proj=(lat,lng)=>{if(lng<CM-180)lng+=360;if(lng>=CM+180)lng-=360;const x=RE*(lng-CM)*RD,y=-RE*Math.log(Math.tan((45+0.4*lat)*RD))/0.8;return[(x-BX0)/(BX1-BX0)*MW,(y-BY0)/(BY1-BY0)*MH]};
+const v3=(lat,lng)=>[Math.cos(lat*RD)*Math.cos(lng*RD),Math.cos(lat*RD)*Math.sin(lng*RD),Math.sin(lat*RD)];
+function gc(a,b,n){
+  n=n||120;const A=v3(a.lat,a.lng),B=v3(b.lat,b.lng);
+  const d=Math.acos(Math.min(1,Math.max(-1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])));const pts=[];
+  for(let i=0;i<=n;i++){const t=i/n;let p=A;if(d>1e-6){const s1=Math.sin((1-t)*d)/Math.sin(d),s2=Math.sin(t*d)/Math.sin(d);p=[s1*A[0]+s2*B[0],s1*A[1]+s2*B[1],s1*A[2]+s2*B[2]]}pts.push(proj(Math.atan2(p[2],Math.hypot(p[0],p[1]))/RD,Math.atan2(p[1],p[0])/RD))}
+  let wrap=false;for(let i=1;i<pts.length;i++)if(Math.abs(pts[i][0]-pts[i-1][0])>MW/2)wrap=true;
+  return{pts,km:d*6371,wrap};
+}
+const km=(a,b)=>Math.round(gc(CT[a],CT[b],1).km);
+const pathD=pts=>pts.map((p,i)=>(i&&Math.abs(p[0]-pts[i-1][0])<MW/2?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+const GRAT=(()=>{let d='';for(let la=-60;la<=75;la+=15){const a=proj(la,CM-179.9),b=proj(la,CM+179.9);d+='M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'H'+b[0].toFixed(1)}for(let lo=-165;lo<=180;lo+=30){let s='';for(let la=-60;la<=80;la+=5){const p=proj(la,lo);s+=(s?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}d+=s}return d})();
+
 const MODES={f:'집중 비행',s:'짧은 휴식',l:'긴 휴식'};
-const DEF={v:1,goal:180,len:{f:25,s:5,l:15},auto:false,trip:0,subjects:['전공','영어','코딩'],todos:[],days:{},cur:{s:'전공',note:''},timer:{mode:'f',run:false,end:0,left:1500,cycle:0},pend:[],synced:false};
+const DEF={v:2,goal:180,len:{f:25,s:5,l:15},auto:false,trip:0,home:'ICN',at:'ICN',dest:'',vol:.5,noise:false,subjects:['전공','영어','코딩'],todos:[],days:{},cur:{s:'전공',note:''},timer:{mode:'f',run:false,end:0,left:1500,cycle:0},fl:null,pend:[],synced:false};
 const fresh=()=>JSON.parse(JSON.stringify(DEF));
-const norm=o=>{const s=fresh();if(o&&typeof o==='object'){Object.assign(s,o);s.len={...DEF.len,...(o.len||{})};s.cur={...DEF.cur,...(o.cur||{})};s.timer={...DEF.timer,...(o.timer||{})};if(!Array.isArray(s.subjects)||!s.subjects.length)s.subjects=[...DEF.subjects];if(!Array.isArray(s.todos))s.todos=[];if(!s.days||typeof s.days!=='object')s.days={};if(!Array.isArray(s.pend))s.pend=[];s.trip=Math.max(0,Math.floor(+s.trip||0))}return s};
-let S=fresh(),sel=dk(Date.now()),db=null,base='',lastDel=null,actx=null;
+const norm=o=>{const s=fresh();if(o&&typeof o==='object'){Object.assign(s,o);s.len={...DEF.len,...(o.len||{})};s.cur={...DEF.cur,...(o.cur||{})};s.timer={...DEF.timer,...(o.timer||{})};if(!Array.isArray(s.subjects)||!s.subjects.length)s.subjects=[...DEF.subjects];if(!Array.isArray(s.todos))s.todos=[];if(!s.days||typeof s.days!=='object')s.days={};if(!Array.isArray(s.pend))s.pend=[];s.trip=Math.max(0,Math.floor(+s.trip||0));if(!CT[s.at])s.at='ICN';if(!CT[s.home])s.home=s.at;if(s.fl&&(!CT[s.fl.from]||!CT[s.fl.to]))s.fl=null}return s};
+let S=fresh(),sel=dk(Date.now()),db=null,base='',lastDel=null,actx=null,noise=null,mini=false,zoomAll=false,route=null,WORLD='';
 const dirty=new Set(),busy=new Set();let wt=null;
 
 const color=s=>{const i=S.subjects.indexOf(s);return COLORS[(i<0?S.subjects.length:i)%COLORS.length]};
@@ -324,13 +500,16 @@ const fmt=sec=>{const m=Math.floor(sec/60);return m<60?m+'분':Math.floor(m/60)+
 const logs=k=>(S.days[k]&&S.days[k].logs)||[];
 const total=m=>S.len[m]*60;
 const remain=()=>{const t=S.timer;return t.run?Math.max(0,(t.end-Date.now())/1000):t.left};
-const liveSec=()=>S.timer.mode==='f'?Math.max(0,total('f')-remain()):0;
+const flying=()=>!!(S.fl&&S.fl.dep&&!S.fl.done&&S.timer.mode==='f');
+const onBreak=()=>S.timer.mode!=='f';
+const flTot=()=>S.fl?S.fl.min*60:total('f');
+const liveSec=()=>flying()?Math.max(0,flTot()-remain()):0;
 const daySec=k=>logs(k).reduce((a,e)=>a+(e.sec||0),0)+(k===dk(Date.now())?liveSec():0);
 
 /* 저장 */
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const loadLocal=()=>{try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}};
-const docData=d=>d==='meta'?{goal:S.goal,len:S.len,auto:S.auto,trip:S.trip,subjects:S.subjects,todos:S.todos}:{logs:logs(d.slice(2))};
+const docData=d=>d==='meta'?{goal:S.goal,len:S.len,auto:S.auto,trip:S.trip,home:S.home,at:S.at,subjects:S.subjects,todos:S.todos}:{logs:logs(d.slice(2))};
 function mark(...docs){
   if(db){docs.forEach(d=>dirty.add(d));clearTimeout(wt);wt=setTimeout(flush,700)}
   else docs.forEach(d=>{if(!S.pend.includes(d))S.pend.push(d)});
@@ -362,7 +541,9 @@ async function connect(){
     const m=remote.meta;
     if(m&&!pend.has('meta')){
       if(m.goal)S.goal=m.goal;if(m.len)S.len={...S.len,...m.len};S.auto=!!m.auto;
-      S.trip=Math.max(S.trip,Math.floor(+m.trip||0));
+      const rtrip=Math.floor(+m.trip||0);
+      if(rtrip>=S.trip&&!S.fl){if(CT[m.at])S.at=m.at;if(CT[m.home])S.home=m.home}
+      S.trip=Math.max(S.trip,rtrip);
       if(Array.isArray(m.subjects)&&m.subjects.length)S.subjects=[...m.subjects];
       const rt=Array.isArray(m.todos)?m.todos.map(t=>({...t})):[];
       if(first){const ids=new Set(rt.map(t=>t.id));const extra=S.todos.filter(t=>!ids.has(t.id));if(extra.length)up.add('meta');S.todos=[...rt,...extra]}
@@ -383,102 +564,205 @@ async function connect(){
   }catch(e){setSync('계정 저장을 쓸 수 없어 이 브라우저에만 저장돼요.')}
 }
 
-/* 소리: 기내 안내음 */
+/* 소리 */
 function unlock(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
-function beep(){
+function chime(){
   if(!actx)return;
-  try{[[0,784],[.45,523]].forEach(([t,f])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+t;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.32,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.9);o.start(s);o.stop(s+.95)})}catch(e){}
+  try{[[0,784],[.45,523]].forEach(([t,f])=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+t;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.32,s+.03);g.gain.exponentialRampToValueAtTime(.0001,s+.9);o.start(s);o.stop(s+.95)})}catch(e){}
+}
+/* 기내 소음: 저역 통과한 갈색 잡음 */
+function syncNoise(){
+  const want=S.noise&&flying()&&S.timer.run&&!$('#fly').hidden;
+  if(want){
+    unlock();if(!actx)return;
+    try{
+      if(!noise){
+        const len=actx.sampleRate*4,buf=actx.createBuffer(1,len,actx.sampleRate),d=buf.getChannelData(0);let last=0;
+        for(let i=0;i<len;i++){last=(last+.02*(Math.random()*2-1))/1.02;d[i]=last*3.5}
+        const src=actx.createBufferSource();src.buffer=buf;src.loop=true;
+        const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=480;
+        const g=actx.createGain();g.gain.value=0;src.connect(f);f.connect(g);g.connect(actx.destination);src.start();noise={g};
+      }
+      noise.g.gain.setTargetAtTime(S.vol*.7,actx.currentTime,.4);
+    }catch(e){}
+  }else if(noise&&actx){noise.g.gain.setTargetAtTime(0,actx.currentTime,.25)}
 }
 
 /* 기록 */
 function addLog(e){
   e.id=uid();const day=dk(e.at);
   (S.days[day]=S.days[day]||{logs:[]}).logs.push(e);
-  mark('d-'+day);
+  mark('d-'+day);return e;
 }
-const credit=(sec,at,to)=>{if(sec>=60){const e={s:S.cur.s,sec:Math.round(sec),note:S.cur.note.trim(),src:'timer',at:at||Date.now()};if(to)e.to=to;addLog(e)}};
+function findLog(id){for(const k of Object.keys(S.days)){const e=logs(k).find(x=>x.id===id);if(e)return[k,e]}return[null,null]}
 
-/* 타이머 */
-function go(){
+/* 비행 흐름 */
+function issue(){
+  if(!S.dest||!CT[S.dest]||S.dest===S.at){toast('목적지를 골라 주세요.');return}
+  const n=S.trip+1;
+  S.fl={from:S.at,to:S.dest,min:S.len.f,s:S.cur.s,note:S.cur.note.trim(),no:'ST '+String(n).padStart(3,'0'),seat:(8+n*7%34)+'ABCDEF'[n*5%6],gate:(n*13%40+1)+'',at:Date.now()};
+  saveLocal();renderAll();
+}
+function takeoff(){
+  if(!S.fl||S.fl.dep)return;
   unlock();const t=S.timer;
-  if(t.run){t.left=remain();t.run=false}
-  else{if(t.left<=0)t.left=total(t.mode);t.run=true;t.end=Date.now()+t.left*1000}
-  saveLocal();renderAll();
+  S.fl.dep=Date.now();t.mode='f';t.left=S.fl.min*60;t.run=true;t.end=Date.now()+t.left*1000;
+  mini=false;saveLocal();renderAll();syncNoise();
 }
-function switchTo(m){
-  const t=S.timer;
-  if(t.mode==='f')credit(total('f')-remain());
-  t.mode=m;t.run=false;t.left=total(m);
-  saveLocal();renderAll();
+function pauseFly(){
+  unlock();const t=S.timer;
+  if(t.run){t.left=remain();t.run=false}else{t.run=true;t.end=Date.now()+t.left*1000}
+  saveLocal();renderAll();syncNoise();
 }
-function finish(){
-  const t=S.timer,end=t.end;let next;
-  if(t.mode==='f'){credit(total('f'),end,city(S.trip+1)[0]);S.trip++;mark('meta');t.cycle++;next=t.cycle%4===0?'l':'s'}
-  else next='f';
-  t.mode=next;t.left=total(next);t.run=false;
-  beep();
-  if(S.auto&&Date.now()-end<60000){t.run=true;t.end=Date.now()+t.left*1000}
-  saveLocal();renderAll();
+function land(){
+  const t=S.timer,f=S.fl,end=t.end;
+  const e=addLog({s:f.s,sec:f.min*60,note:f.note,src:'timer',from:f.from,to:f.to,at:end});
+  S.at=f.to;S.trip++;t.cycle++;f.done=true;f.log=e.id;f.end=end;t.run=false;t.left=0;
+  if(S.dest===S.at)S.dest='';
+  mark('meta');chime();
+  if(S.auto&&Date.now()-end<60000){startBreak();return}
+  saveLocal();renderAll();syncNoise();
 }
-function skip(){
-  const t=S.timer;let next='f';
-  if(t.mode==='f'){credit(total('f')-remain());t.cycle++;next=t.cycle%4===0?'l':'s'}
-  t.mode=next;t.run=false;t.left=total(next);
+function abort(){
+  const t=S.timer,f=S.fl,sec=f.min*60-remain();
+  if(sec>=60)addLog({s:f.s,sec:Math.round(sec),note:f.note,src:'timer',from:f.from,at:Date.now()});
+  S.fl=null;t.mode='f';t.run=false;t.left=total('f');
+  saveLocal();renderAll();syncNoise();
+  toast(sec>=60?'비행을 멈췄어요. '+fmt(sec)+'은 기록했어요.':'비행을 멈췄어요. 1분이 안 돼서 기록하지 않았어요.');
+}
+function startBreak(){
+  const t=S.timer,m=t.cycle%4===0?'l':'s';
+  S.fl=null;t.mode=m;t.left=total(m);t.run=true;t.end=Date.now()+t.left*1000;
+  saveLocal();renderAll();syncNoise();
+}
+function endBreak(done){
+  const t=S.timer;t.mode='f';t.run=false;t.left=total('f');
+  if(done)chime();
   saveLocal();renderAll();
+  toast(done?'휴식 끝! 다음 목적지를 골라 이륙하세요.':'휴식을 마쳤어요.');
+}
+function toMain(){S.fl=null;const t=S.timer;t.mode='f';t.run=false;t.left=total('f');saveLocal();renderAll()}
+
+/* 지도 그리기 */
+function onWorld(){const m=window.__WORLD;if(!m||WORLD)return;WORLD=Object.values(m.paths||{}).map(p=>p.path).join('');$('#hland').setAttribute('d',WORLD);$('#fland').setAttribute('d',WORLD)}
+document.addEventListener('worldmap',onWorld);
+function renderHero(){
+  const sv=$('#hmap'),k=900/Math.max(300,sv.clientWidth||900),r=reach(),here=CT[S.at];
+  const cand=CITIES.filter(c=>c[0]!==S.at);
+  if(!S.dest||S.dest===S.at||km(S.at,S.dest)>r){const ok=cand.filter(c=>km(S.at,c[0])<=r).sort((a,b)=>km(S.at,a[0])-km(S.at,b[0]));S.dest=ok.length?ok[0][0]:''}
+  let pins='';
+  CITIES.forEach(c=>{const p=proj(c[2],c[3]),d=c[0]===S.at?0:km(S.at,c[0]),lk=d>r,cls=c[0]===S.at?'now':(c[0]===S.dest?'dest':(lk?'lock':''));
+    pins+='<circle class="pin '+cls+'" data-c="'+c[0]+'" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+((cls==='now'||cls==='dest'?5.5:3.6)*k).toFixed(2)+'"><title>'+c[0]+' '+c[1]+(c[0]===S.at?' · 지금 위치':' · '+d.toLocaleString()+'km'+(lk?' · 잠김':''))+'</title></circle>'});
+  [S.at,S.dest].forEach((c,i)=>{if(!c)return;const p=proj(CT[c].lat,CT[c].lng);pins+='<text class="pinlab" x="'+p[0].toFixed(1)+'" y="'+(p[1]-9*k).toFixed(1)+'" font-size="'+(13*k).toFixed(1)+'" text-anchor="middle">'+c+' '+CT[c].n+'</text>'});
+  $('#hpins').innerHTML=pins;
+  $('#hprev').setAttribute('d',S.dest?pathD(gc(here,CT[S.dest]).pts):'');
+  $('#hereC').textContent=S.at;$('#hereN').textContent=here.n;$('#hereS').textContent=S.trip?'· 지금까지 '+S.trip+'구간 비행':'· 첫 비행을 준비해요';
+  const opt=c=>{const d=km(S.at,c[0]),lk=d>r;return '<option value="'+c[0]+'"'+(c[0]===S.dest?' selected':'')+(lk?' disabled':'')+'>'+c[0]+' '+c[1]+' · '+d.toLocaleString()+'km'+(lk?' · 잠김':'')+'</option>'};
+  const sorted=cand.slice().sort((a,b)=>km(S.at,a[0])-km(S.at,b[0]));
+  $('#dest').innerHTML='<optgroup label="열린 목적지">'+sorted.filter(c=>km(S.at,c[0])<=r).map(opt).join('')+'</optgroup>'+(sorted.some(c=>km(S.at,c[0])>r)?'<optgroup label="잠긴 목적지">'+sorted.filter(c=>km(S.at,c[0])>r).map(opt).join('')+'</optgroup>':'');
+  const nt=nextTier();
+  $('#unl').textContent=nt?(nt[0]-S.trip)+'번 더 완주하면 '+nt[1].toLocaleString()+'km까지 갈 수 있어요.':'모든 목적지가 열렸어요.';
+  document.querySelectorAll('#mins button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.min===S.len.f)));
+  if(document.activeElement!==$('#fmin'))$('#fmin').value=[25,50,90].includes(S.len.f)?'':S.len.f;
+  $('#issue').disabled=!S.dest||!!S.fl||onBreak();
+}
+function fitView(){
+  const sv=$('#fmap'),W=sv.clientWidth||1,H=sv.clientHeight||1;
+  let x0,y0,x1,y1;
+  const focus=S.fl&&route&&!route.wrap&&!zoomAll;
+  if(focus){x0=Math.min(...route.pts.map(p=>p[0]));x1=Math.max(...route.pts.map(p=>p[0]));y0=Math.min(...route.pts.map(p=>p[1]));y1=Math.max(...route.pts.map(p=>p[1]));const pd=Math.max(x1-x0,y1-y0)*.45+30;x0-=pd;x1+=pd;y0-=pd;y1+=pd*1.4}
+  else if(!S.fl&&!zoomAll){const p=proj(CT[S.at].lat,CT[S.at].lng);x0=p[0]-120;x1=p[0]+120;y0=p[1]-80;y1=p[1]+80}
+  else{x0=0;x1=MW;y0=30;y1=400}
+  let w=x1-x0,h=y1-y0;const a=W/H;
+  if(w/h<a){const nw=h*a;x0-=(nw-w)/2;w=nw}else{const nh=w/a;y0-=(nh-h)/2;h=nh}
+  sv.setAttribute('viewBox',x0.toFixed(1)+' '+y0.toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1));
+  const k=w/W;
+  $('#fplane').dataset.k=k;
+  let pins='';const show=S.fl?[S.fl.from,S.fl.to]:[S.at];
+  show.forEach(c=>{const p=proj(CT[c].lat,CT[c].lng);pins+='<circle class="fcity" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(5*k).toFixed(2)+'"/><text class="pinlab" x="'+p[0].toFixed(1)+'" y="'+(p[1]+22*k).toFixed(1)+'" font-size="'+(15*k).toFixed(1)+'" text-anchor="middle">'+c+' '+CT[c].n+'</text>'});
+  $('#fpins').innerHTML=pins;
+}
+function placePlane(p){
+  const k=+$('#fplane').dataset.k||1,pl=$('#fplane');
+  if(!route){const c=proj(CT[S.at].lat,CT[S.at].lng);pl.setAttribute('transform','translate('+c[0].toFixed(1)+' '+(c[1]-26*k).toFixed(1)+') scale('+(.8*k).toFixed(3)+')');$('#ftrail').setAttribute('d','');return}
+  const P=route.pts,n=P.length-1,f=Math.min(n,Math.max(0,p*n)),i=Math.min(n-1,Math.floor(f)),u=f-i;
+  let a=P[i],b=P[i+1],x,y;
+  if(Math.abs(b[0]-a[0])>MW/2){x=(u<.5?a:b)[0];y=(u<.5?a:b)[1]}else{x=a[0]+(b[0]-a[0])*u;y=a[1]+(b[1]-a[1])*u}
+  let j=i;while(j<n-1&&Math.abs(P[j+1][0]-P[j][0])>MW/2)j++;
+  let dx=P[Math.min(n,j+1)][0]-P[j][0],dy=P[Math.min(n,j+1)][1]-P[j][1];if(Math.abs(dx)>MW/2){dx=P[i][0]-P[Math.max(0,i-1)][0];dy=P[i][1]-P[Math.max(0,i-1)][1]}
+  const ang=Math.atan2(dy,dx)/RD;
+  pl.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+ang.toFixed(1)+') scale('+(.85*k).toFixed(3)+')');
+  $('#ftrail').setAttribute('d',pathD(P.slice(0,i+1).concat([[x,y]])));
+}
+const phase=p=>p<.06?'이륙':p<.2?'상승 중':p<.82?'순항 중':p<.96?'하강 중':'착륙 준비';
+function renderFly(){
+  const f=S.fl,t=S.timer,show=(!!f&&!!f.dep)||onBreak(),fly=$('#fly');
+  fly.hidden=!show||mini;
+  $('#mini').hidden=!(show&&mini);
+  $('#pm').hidden=!(f&&!f.dep);
+  if(f&&!f.dep)renderPass();
+  if(!show){document.title='공부일지';return}
+  const key=f?f.from+'-'+f.to:'';
+  if(!route||route.key!==key){route=f?Object.assign(gc(CT[f.from],CT[f.to]),{key}):null;$('#froute').setAttribute('d',route?pathD(route.pts):'')}
+  $('#arr').hidden=!(f&&f.done);
+  $('#lounge').hidden=!onBreak();
+  $('#ftop').style.visibility=$('#fbot').style.visibility=(f&&!f.done)?'visible':'hidden';
+  if(f){$('#ffc').textContent=f.from;$('#ffn').textContent=cname(f.from);$('#ftc').textContent=f.to;$('#ftn').textContent=cname(f.to);$('#fno').textContent=f.no+' · '+f.s+(f.note?' · '+f.note:'')}
+  $('#fpause').textContent=t.run?'일시정지':'계속 비행';
+  $('#fnoise').setAttribute('aria-pressed',String(!!S.noise));
+  $('#fzoom').setAttribute('aria-pressed',String(zoomAll));
+  $('#fvol').value=S.vol;
+  if(f&&f.done)renderArrive();
+  fitView();tickFly();
+}
+function tickFly(){
+  if($('#fly').hidden&&$('#mini').hidden)return;
+  const f=S.fl,t=S.timer,r=remain(),s=Math.ceil(r),txt=pad(Math.floor(s/60))+':'+pad(s%60);
+  if(onBreak()){
+    $('#lgtime').textContent=txt;
+    $('#lglbl').textContent=cname(S.at)+' 공항 라운지 · '+MODES[t.mode];
+    $('#lgdots').innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<(t.cycle%4||4)?'on':'')+'"></i>').join('');
+    placePlane(0);
+    document.title=txt+' · 휴식';
+    $('#minitxt').innerHTML='<b>'+esc(S.at)+'</b> 라운지 휴식 <b class="num">'+txt+'</b>';
+    return;
+  }
+  if(!f)return;
+  const tot=f.min*60,p=f.done?1:Math.min(1,Math.max(0,1-r/tot));
+  placePlane(p);
+  if(f.done)return;
+  $('#ftime').textContent=txt;
+  $('#fpb').style.width=(p*100).toFixed(1)+'%';
+  $('#fpct').textContent=Math.floor(p*100)+'% 비행';
+  $('#feta').textContent=t.run?'도착 예정 '+hm(t.end):'일시정지 중';
+  const alt=p<.12?p/.12*10700:p>.88?(1-p)/.12*10700:10700+Math.sin(p*40)*150;
+  $('#falt').textContent='고도 '+Math.round(alt).toLocaleString()+'m';
+  $('#fkm').textContent='남은 거리 '+Math.round(route?route.km*(1-p):0).toLocaleString()+'km';
+  $('#fphase').textContent=t.run?phase(p):'선회 대기';
+  document.title=txt+' · '+f.to+'행';
+  $('#minitxt').innerHTML='<b>'+esc(f.from)+' → '+esc(f.to)+'</b> 비행 중 <b class="num">'+txt+'</b> · '+Math.floor(p*100)+'%';
+}
+function renderPass(){
+  const f=S.fl,now=Date.now();
+  $('#pass').classList.remove('torn');
+  $('#pno').textContent=f.no;$('#sno').textContent=f.no;
+  $('#pfc').textContent=f.from;$('#pfn').textContent=cname(f.from);$('#ptc').textContent=f.to;$('#ptn').textContent=cname(f.to);
+  $('#pbt').textContent=hm(now);$('#peta').textContent=hm(now+f.min*60000);$('#pdur').textContent=f.min+'분';
+  $('#psub').textContent=f.s;$('#pgate').textContent=f.gate;$('#pseat').textContent=f.seat;$('#sseat').textContent=f.seat;
+  $('#sroute').textContent=f.from+' → '+f.to;
+  const d=km(f.from,f.to);$('#pkm').textContent='실제 거리 '+d.toLocaleString()+'km, 진짜 비행기로는 약 '+Math.max(1,Math.round(d/820+.5))+'시간. 여기서는 집중 '+f.min+'분이면 도착해요.';
+}
+function renderArrive(){
+  const f=S.fl,[,e]=findLog(f.log),tot=daySec(dk(Date.now()));
+  $('#arrh').textContent=cname(f.to)+'에 무사히 도착했어요';
+  $('#arrst').innerHTML='<b>'+esc(f.to)+'</b><span>'+esc(cname(f.to))+'</span><em class="num">'+hm(f.end)+'</em>';
+  $('#arrr').textContent=f.from+' → '+f.to;$('#arrd').textContent=f.min+'분';$('#arrs').textContent=f.s;$('#arrt').textContent=hm(f.end);
+  if(document.activeElement!==$('#arrn'))$('#arrn').value=e?e.note||'':'';
+  $('#arrtot').textContent='오늘 순공 '+fmt(tot)+' · 목표의 '+Math.min(100,Math.round(tot/(S.goal*60)*100))+'%';
+  const m=S.timer.cycle%4===0?'l':'s';$('#brk').textContent='라운지에서 '+S.len[m]+'분 '+(m==='l'?'긴 ':'')+'휴식';
 }
 
-/* 하늘 장면 */
-let L=0,W=0,H=0;
-function drawScene(){
-  const sv=$('#sky');W=sv.clientWidth;H=sv.clientHeight;if(!W||!H)return;
-  sv.setAttribute('viewBox','0 0 '+W+' '+H);
-  const x0=Math.max(54,W*.12),x1=W-x0,y=H*.6,top=H*.3;
-  const d='M'+x0+' '+y+' Q'+(W/2)+' '+(2*top-y)+' '+x1+' '+y;
-  $('#route').setAttribute('d',d);$('#trail').setAttribute('d',d);
-  $('#cA').setAttribute('transform','translate('+x0+' '+y+')');
-  $('#cB').setAttribute('transform','translate('+x1+' '+y+')');
-  const mt=(amp,base,f,ph)=>{let p='M0 '+H;for(let x=0;x<=W+20;x+=20)p+=' L'+x+' '+(H-base-amp*(.55+.3*Math.sin(x*f+ph)+.15*Math.sin(x*f*3.1+ph*2))).toFixed(1);return p+' L'+W+' '+H+' Z'};
-  $('#mt1').setAttribute('d',mt(H*.16,H*.04,.011,1));
-  $('#mt2').setAttribute('d',mt(H*.09,0,.017,4));
-  let st='';for(let i=0;i<46;i++){const a=Math.sin(i*12.9898)*43758.5453,b=Math.sin(i*78.233)*12543.21;st+='<circle cx="'+((a-Math.floor(a))*W).toFixed(0)+'" cy="'+((b-Math.floor(b))*H*.55).toFixed(0)+'" r="'+(i%5?1:1.6)+'"/>'}
-  $('#stars').innerHTML=st;
-  const cl=(cx,cy,s,k)=>'<g class="cloud c'+k+'"><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+46*s+'" ry="'+14*s+'"/><ellipse cx="'+(cx-16*s)+'" cy="'+(cy-9*s)+'" rx="'+22*s+'" ry="'+15*s+'"/><ellipse cx="'+(cx+12*s)+'" cy="'+(cy-13*s)+'" rx="'+26*s+'" ry="'+19*s+'"/></g>';
-  $('#clouds').innerHTML=cl(W*.2,H*.36,1.1,1)+cl(W*.72,H*.26,.8,2)+cl(W*.5,H*.66,1.3,3)+cl(W*.9,H*.5,.7,2);
-  $('#pls').setAttribute('transform','scale('+(W<520?.85:1.15)+')');
-  L=$('#route').getTotalLength();
-  placePlane();
-}
-function placePlane(){
-  if(!L)return;
-  const t=S.timer,r=$('#route');
-  const p=t.mode==='f'?Math.min(1,Math.max(0,1-remain()/total('f'))):1;
-  const a=r.getPointAtLength(p*L);let ang=0;
-  if(t.mode==='f'){const b=r.getPointAtLength(Math.min(L,p*L+2)),c=r.getPointAtLength(Math.max(0,p*L-2));ang=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI}
-  $('#plane').setAttribute('transform','translate('+a.x.toFixed(1)+' '+(a.y-(t.mode==='f'?0:30)).toFixed(1)+') rotate('+ang.toFixed(1)+')');
-  $('#trail').setAttribute('stroke-dasharray',L+' '+L);
-  $('#trail').setAttribute('stroke-dashoffset',String(L*(1-p)));
-}
-
-/* 그리기 */
-function renderTimer(){
-  const t=S.timer,r=remain(),tot=total(t.mode);
-  $('#top').dataset.mode=t.mode;
-  const fl=t.mode==='f',from=fl?city(S.trip):city(S.trip-1),to=fl?city(S.trip+1):city(S.trip);
-  $('#fromC').textContent=from[0];$('#fromN').textContent=from[1];
-  $('#toC').textContent=to[0];$('#toN').textContent=to[1];
-  $('#cAc').textContent=from[0];$('#cAn').textContent=from[1];
-  $('#cBc').textContent=to[0];$('#cBn').textContent=to[1];
-  $('#flno').textContent='편명 ST '+String(S.trip+(fl?1:0)).padStart(3,'0');
-  $('#dist').textContent=fl?'비행 '+S.len.f+'분':to[1]+' 도착';
-  const s=Math.ceil(r),txt=pad(Math.floor(s/60))+':'+pad(s%60);
-  $('#time').textContent=txt;
-  $('#mlab').innerHTML=fl?(t.run?'<b>'+esc(to[1])+'</b>까지 비행 중':(r<tot?'잠시 선회 중 · 다시 누르면 계속':'탑승 대기 중 · 이륙하면 집중 시작')):'<b>'+esc(to[1])+'</b>에서 '+(t.mode==='s'?'짧은 휴식':'긴 휴식')+(t.run?' 중':' · 시작을 눌러요');
-  $('#go').textContent=t.run?'일시정지':(fl?(r<tot?'계속 비행':'이륙'):(r<tot?'계속':'휴식 시작'));
-  ['f','s','l'].forEach(m=>$('#m-'+m).setAttribute('aria-pressed',String(t.mode===m)));
-  $('#dots').innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<t.cycle%4?'on':'')+'"></i>').join('')+'<span>4번 비행하면 긴 휴식</span>';
-  document.title=t.run?txt+' · '+MODES[t.mode]:'공부일지';
-  placePlane();
-}
+/* 메인 그리기 */
 function renderStats(){
   const k=dk(Date.now()),sec=daySec(k),m=Math.floor(sec/60);
   $('#net').innerHTML=Math.floor(m/60)+'<small>시간</small>'+(m%60)+'<small>분</small>';
@@ -486,7 +770,9 @@ function renderStats(){
   $('#goalfill').style.width=p+'%';
   $('#goalbar').setAttribute('aria-valuenow',String(p));
   $('#goaltxt').textContent='목표 '+fmt(S.goal*60)+' 중 '+p+'%';
-  $('#poms').textContent='오늘 비행 '+logs(k).filter(e=>e.to).length+'회 · 세계일주 '+S.trip+'구간';
+  $('#nfl').textContent=logs(k).filter(e=>e.to).length+'회';
+  const c=S.timer.cycle%4;
+  $('#dots').innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<c?'on':'')+'"></i>').join('')+'<span style="color:var(--mut);font-size:14px;margin-left:6px">'+(4-c)+'번 더 비행</span>';
 }
 const opts=v=>S.subjects.map(s=>'<option'+(s===v?' selected':'')+'>'+esc(s)+'</option>').join('');
 function renderSubjects(){
@@ -496,6 +782,7 @@ function renderSubjects(){
   $('#ts').innerHTML=opts(S.subjects.includes(ts)?ts:S.cur.s);
   $('#ms').innerHTML=opts(S.subjects.includes(ms)?ms:S.cur.s);
   $('#subs').innerHTML=S.subjects.map((s,i)=>'<span>'+esc(s)+'<button type="button" data-del-sub="'+i+'" aria-label="'+esc(s)+' 삭제">×</button></span>').join('');
+  $('#home').innerHTML=CITIES.map(c=>'<option value="'+c[0]+'"'+(c[0]===S.at?' selected':'')+'>'+c[0]+' '+c[1]+'</option>').join('');
 }
 function renderTodos(){
   const k=dk(Date.now());
@@ -506,53 +793,80 @@ function renderLog(){
   const k=dk(Date.now());
   $('#dlab').textContent=sel===k?'오늘':dayLab(sel);
   $('#next').disabled=sel>=k;
-  const L2=logs(sel).slice().sort((a,b)=>a.at-b.at),sec=L2.reduce((a,e)=>a+e.sec,0);
-  $('#dsum').innerHTML='순공 <b class="num">'+fmt(sec)+'</b> · 기록 '+L2.length+'개';
-  const cn=c=>{const f=CITIES.find(x=>x[0]===c);return f?f[1]:c};
-  $('#ll').innerHTML=L2.length?L2.map(e=>{const d=new Date(e.at);return '<li><span class="tm num">'+pad(d.getHours())+':'+pad(d.getMinutes())+'</span><span class="ln"><span class="chip" style="background:'+color(e.s)+'">'+esc(e.s)+'</span><span class="dur">'+fmt(e.sec)+'</span><span class="src">'+(e.to?esc(cn(e.to))+' 도착':(e.src==='timer'?'타이머':'직접 기록'))+'</span></span><button type="button" class="x" data-dl="'+esc(e.id)+'" aria-label="기록 삭제">×</button><input class="note" data-nt="'+esc(e.id)+'" value="'+esc(e.note)+'" placeholder="공부한 내용 메모" aria-label="공부한 내용"></li>'}).join(''):'<p class="empty">'+(sel===k?'비행을 마치거나 직접 기록하면 여기에 쌓여요.':'이날은 기록이 없어요.')+'</p>';
+  const L=logs(sel).slice().sort((a,b)=>a.at-b.at),sec=L.reduce((a,e)=>a+e.sec,0);
+  $('#dsum').innerHTML='순공 <b class="num">'+fmt(sec)+'</b> · 기록 '+L.length+'개';
+  $('#ll').innerHTML=L.length?L.map(e=>'<li><span class="tm num">'+hm(e.at)+'</span><span class="ln"><span class="chip" style="background:'+color(e.s)+'">'+esc(e.s)+'</span><span class="dur">'+fmt(e.sec)+'</span><span class="src">'+(e.to?esc((e.from?e.from+' → ':'')+e.to)+' 도착':(e.from?esc(e.from)+'에서 회항':(e.src==='timer'?'타이머':'직접 기록')))+'</span></span><button type="button" class="x" data-dl="'+esc(e.id)+'" aria-label="기록 삭제">×</button><input class="note" data-nt="'+esc(e.id)+'" value="'+esc(e.note)+'" placeholder="공부한 내용 메모" aria-label="공부한 내용"></li>').join(''):'<p class="empty">'+(sel===k?'비행을 마치거나 직접 기록하면 여기에 쌓여요.':'이날은 기록이 없어요.')+'</p>';
 }
 function renderWeek(){
   const k=dk(Date.now()),days=[...Array(7)].map((_,i)=>addDay(k,i-6)),secs=days.map(daySec);
   const max=Math.max(S.goal*60,...secs,1),sum=secs.reduce((a,b)=>a+b,0),hit=secs.filter(s=>s>=S.goal*60).length;
   $('#wk').innerHTML='<div><b class="num">'+fmt(sum)+'</b><span>7일 합계</span></div><div><b class="num">'+fmt(sum/7)+'</b><span>하루 평균</span></div><div><b class="num">'+hit+'일</b><span>목표 달성</span></div>';
   $('#week').innerHTML=days.map((d,i)=>'<button type="button" class="bar'+(d===sel?' sel':'')+(d===k?' today':'')+'" data-day="'+d+'"><span class="d">'+(d===k?'오늘':dayLab(d))+'</span><span class="tr"><span class="fl" style="width:'+(secs[i]/max*100)+'%"></span><span class="gl" style="left:'+(S.goal*60/max*100)+'%"></span></span><span class="v num">'+fmt(secs[i])+'</span></button>').join('');
-  const lab=sel===k?'오늘':dayLab(sel);
-  const st=logs(sel).filter(e=>e.to).sort((a,b)=>a.at-b.at);
-  $('#sth').textContent='도착 도장 · '+lab;
-  $('#stamps').innerHTML=st.length?st.map((e,i)=>{const f=CITIES.find(x=>x[0]===e.to),d=new Date(e.at);return '<div class="stamp" style="color:'+COLORS[i%COLORS.length]+';transform:rotate('+((i*37)%24-12)+'deg)"><b>'+esc(e.to)+'</b><span>'+esc(f?f[1]:'')+'</span><em class="num">'+pad(d.getHours())+':'+pad(d.getMinutes())+'</em></div>'}).join(''):'<p class="empty" style="padding-top:0">집중 비행을 끝까지 마치면 도착한 도시의 도장이 찍혀요.</p>';
+  const lab=sel===k?'오늘':dayLab(sel),st=logs(sel).filter(e=>e.to).sort((a,b)=>a.at-b.at);
+  $('#sth').textContent='여권 도장 · '+lab;
+  $('#stamps').innerHTML=st.length?st.map((e,i)=>'<div class="stamp" style="color:'+COLORS[i%COLORS.length]+';transform:rotate('+((i*37)%24-12)+'deg)"><b>'+esc(e.to)+'</b><span>'+esc(cname(e.to))+'</span><em class="num">'+hm(e.at)+'</em></div>').join(''):'<p class="empty" style="padding-top:0">비행을 끝까지 마치면 도착한 도시의 도장이 찍혀요.</p>';
   const by={};logs(sel).forEach(e=>{by[e.s]=(by[e.s]||0)+e.sec});
-  if(sel===k&&liveSec()>0)by[S.cur.s]=(by[S.cur.s]||0)+liveSec();
+  if(sel===k&&liveSec()>0&&S.fl)by[S.fl.s]=(by[S.fl.s]||0)+liveSec();
   const ent=Object.entries(by).sort((a,b)=>b[1]-a[1]),bm=Math.max(1,...ent.map(e=>e[1]));
   $('#subh').textContent='과목별 시간 · '+lab;
   $('#bysub').innerHTML=ent.length?ent.map(([s,v])=>'<div class="bar"><span class="d">'+esc(s)+'</span><span class="tr"><span class="fl" style="width:'+(v/bm*100)+'%;background:'+color(s)+'"></span></span><span class="v num">'+fmt(v)+'</span></div>').join(''):'<p class="empty">아직 기록이 없어요.</p>';
 }
 function renderAll(){
   $('#today').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
-  renderTimer();renderStats();renderSubjects();renderTodos();renderLog();renderWeek();
-  ['f','s','l'].forEach(m=>{const el=$('#len-'+m);if(document.activeElement!==el)el.value=S.len[m]});
+  renderSubjects();renderHero();renderStats();renderTodos();renderLog();renderWeek();renderFly();
+  ['s','l'].forEach(m=>{const el=$('#len-'+m);if(document.activeElement!==el)el.value=S.len[m]});
   if(document.activeElement!==$('#goal'))$('#goal').value=S.goal;
   $('#auto').checked=!!S.auto;
   if(document.activeElement!==$('#cur-note'))$('#cur-note').value=S.cur.note;
 }
 
-/* 되돌리기 */
+/* 알림 · 되돌리기 */
 let tt=null;
-function toast(msg,undo){lastDel=undo;$('#tmsg').textContent=msg;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true;lastDel=null},6000)}
+function toast(msg,undo){lastDel=undo||null;$('#tmsg').textContent=msg;$('#undo').hidden=!undo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true;lastDel=null},6000)}
 $('#undo').addEventListener('click',()=>{if(lastDel)lastDel();lastDel=null;$('#toast').hidden=true;renderAll()});
 
-/* 이벤트 */
-$('#go').addEventListener('click',go);
-$('#rst').addEventListener('click',()=>switchTo(S.timer.mode));
-$('#skp').addEventListener('click',skip);
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.m!==S.timer.mode)switchTo(b.dataset.m)}));
-$('#cur-s').addEventListener('change',e=>{S.cur.s=e.target.value;saveLocal();renderWeek()});
+/* 이벤트: 체크인 */
+$('#chk').addEventListener('submit',e=>{e.preventDefault();issue()});
+$('#dest').addEventListener('change',e=>{S.dest=e.target.value;saveLocal();renderHero()});
+$('#hpins').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c||c.classList.contains('lock')||c.dataset.c===S.at)return;S.dest=c.dataset.c;saveLocal();renderHero()});
+$('#mins').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(!b)return;S.len.f=+b.dataset.min;mark('meta');renderHero()});
+$('#fmin').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=5&&v<=180){S.len.f=v;mark('meta')}else e.target.value='';renderHero()});
+$('#cur-s').addEventListener('change',e=>{S.cur.s=e.target.value;saveLocal()});
 $('#cur-note').addEventListener('input',e=>{S.cur.note=e.target.value;saveLocal()});
-['f','s','l'].forEach(m=>$('#len-'+m).addEventListener('change',e=>{
-  const v=Math.round(+e.target.value);if(!(v>=1&&v<=180)){e.target.value=S.len[m];return}
-  const t=S.timer,untouched=t.mode===m&&!t.run&&t.left===total(m);
-  S.len[m]=v;if(untouched)t.left=total(m);mark('meta');renderAll();
-}));
+
+/* 이벤트: 탑승권 */
+$('#tear').addEventListener('click',()=>{unlock();const ps=$('#pass');ps.classList.add('torn');const rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(takeoff,rm?0:750)});
+$('#now').addEventListener('click',takeoff);
+$('#cancel').addEventListener('click',()=>{S.fl=null;saveLocal();renderAll()});
+
+/* 이벤트: 비행 화면 */
+$('#fpause').addEventListener('click',pauseFly);
+$('#fnoise').addEventListener('click',()=>{unlock();S.noise=!S.noise;saveLocal();renderFly();syncNoise()});
+$('#fvol').addEventListener('input',e=>{S.vol=+e.target.value;saveLocal();if(!S.noise){S.noise=true;$('#fnoise').setAttribute('aria-pressed','true')}syncNoise()});
+$('#fzoom').addEventListener('click',()=>{zoomAll=!zoomAll;renderFly()});
+$('#fpure').addEventListener('click',()=>{$('#fly').classList.add('pure');toast('순수 모드예요. 화면을 두 번 누르거나 Esc로 돌아와요.')});
+$('#fly').addEventListener('dblclick',()=>$('#fly').classList.remove('pure'));
+$('#ffull').addEventListener('click',()=>{try{const el=$('#fly');if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen().catch(()=>toast('이 화면에서는 전체 화면을 쓸 수 없어요.'))}catch(e){toast('이 화면에서는 전체 화면을 쓸 수 없어요.')}});
+$('#fhide').addEventListener('click',()=>{mini=true;renderFly();syncNoise()});
+$('#minigo').addEventListener('click',()=>{mini=false;renderFly();syncNoise()});
+$('#fland2').addEventListener('click',()=>{const sec=S.fl.min*60-remain();$('#pqtxt').textContent='아직 '+cname(S.fl.to)+'에 도착하지 않았어요. 지금 내리면 도장은 없고, 지금까지 집중한 '+(sec>=60?fmt(sec)+'만 기록돼요.':'시간은 1분이 안 돼서 기록되지 않아요.');$('#pq').hidden=false;$('#pqno').focus()});
+$('#pqno').addEventListener('click',()=>{$('#pq').hidden=true});
+$('#pqyes').addEventListener('click',()=>{$('#pq').hidden=true;abort()});
+$('#arrn').addEventListener('change',e=>{const [k,x]=findLog(S.fl&&S.fl.log);if(!x)return;x.note=e.target.value.trim();mark('d-'+k);renderLog()});
+$('#brk').addEventListener('click',()=>{$('#arrn').blur();startBreak()});
+$('#arrhome').addEventListener('click',()=>{$('#arrn').blur();toMain()});
+$('#lgend').addEventListener('click',()=>endBreak(false));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#fly').classList.contains('pure')){$('#fly').classList.remove('pure');return}if(!$('#pq').hidden){$('#pq').hidden=true;return}}
+  if(e.code==='Space'&&flying()&&!$('#fly').hidden&&!e.target.closest('input,select,textarea,button')){e.preventDefault();pauseFly()}
+});
+document.addEventListener('pointerdown',()=>{if(S.noise&&flying())syncNoise()},{passive:true});
+
+/* 이벤트: 메인 */
+$('#len-s').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=60){S.len.s=v;mark('meta')}renderAll()});
+$('#len-l').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=90){S.len.l=v;mark('meta')}renderAll()});
 $('#goal').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=10&&v<=1440){S.goal=v;mark('meta')}renderAll()});
+$('#home').addEventListener('change',e=>{if(S.fl){toast('비행 중에는 공항을 바꿀 수 없어요.');renderAll();return}S.at=S.home=e.target.value;S.dest='';mark('meta');renderAll()});
 $('#auto').addEventListener('change',e=>{S.auto=e.target.checked;mark('meta')});
 $('#subf').addEventListener('submit',e=>{e.preventDefault();const v=$('#subn').value.trim();if(v&&!S.subjects.includes(v)){S.subjects.push(v);mark('meta')}$('#subn').value='';renderAll()});
 $('#subs').addEventListener('click',e=>{const b=e.target.closest('[data-del-sub]');if(!b||S.subjects.length<2)return;const i=+b.dataset.delSub,s=S.subjects[i];S.subjects.splice(i,1);mark('meta');toast('과목 "'+s+'"을 지웠어요. 기록은 남아 있어요.',()=>{S.subjects.splice(i,0,s);mark('meta')});renderAll()});
@@ -571,21 +885,22 @@ $('#ll').addEventListener('change',e=>{const id=e.target.dataset.nt;if(!id)retur
 $('#prev').addEventListener('click',()=>{sel=addDay(sel,-1);renderLog();renderWeek()});
 $('#next').addEventListener('click',()=>{const k=dk(Date.now());if(sel<k){sel=addDay(sel,1);renderLog();renderWeek()}});
 $('#week').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;sel=b.dataset.day;renderLog();renderWeek()});
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('input,select,textarea,button,summary')){e.preventDefault();go()}});
 
 /* 시작 */
 let lastDay=dk(Date.now()),ticks=0;
 function tick(){
   const t=S.timer;
-  if(t.run&&remain()<=0){finish();return}
-  renderTimer();
+  if(t.run&&remain()<=0){if(t.mode==='f'&&flying())land();else if(t.mode!=='f')endBreak(true);else{t.run=false;saveLocal()}return}
+  tickFly();
   if(t.run&&++ticks%4===0){renderStats();renderWeek()}
   const k=dk(Date.now());if(k!==lastDay){if(sel===lastDay)sel=k;lastDay=k;renderAll()}
 }
 function boot(data){
   S=norm(loadLocal()||data);
-  if(!S.timer.run&&S.timer.left>total(S.timer.mode))S.timer.left=total(S.timer.mode);
-  const skyObs=new ResizeObserver(drawScene);skyObs.observe($('#skyw'));
+  const t=S.timer;
+  if(t.mode==='f'&&!flying()&&!(S.fl&&S.fl.done)){t.run=false;t.left=total('f')}
+  onWorld();
+  const ro=new ResizeObserver(()=>{renderHero();if(!$('#fly').hidden)fitView(),tickFly()});ro.observe($('#hmap'));ro.observe($('#fly'));
   renderAll();
   setInterval(tick,250);
   try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>S)}catch(e){}
@@ -595,5 +910,7 @@ const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 }
 </script>
+<script>window.jsVectorMap={addMap:function(n,m){window.__WORLD=m;document.dispatchEvent(new Event('worldmap'))}};</script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js" async></script>
 </body>
 </html>
