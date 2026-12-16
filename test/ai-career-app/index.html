@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI·빅데이터 커리어 나침반</title>
+<meta name="claude:search" content="AI·빅데이터 전공 학생을 위한 취업 준비 앱. 목표 직무와 현재 실력을 고르면 웹 검색으로 지금 올라온 채용공고와 많이 요구되는 기술을 모아 보여 주고, 주차별 학습 커리큘럼과 자격증, 포트폴리오 계획을 짜서 체크리스트로 진행 상황을 기록한다. 짙은 자주색 바탕에 분홍 강조색의 대시보드형 화면. 채용 공고 모음, 학습 로드맵, 스터디 플래너.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@300;400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--pn:#241530;--ln:#3b2846;--ink:#fff;--mu:#cdbcd9;--ac:#ff8fa3;--du:#8f7aa8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--ac)}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans KR",sans-serif;font-weight:300;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:19px;font-weight:500}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:36px 0 28px;border-bottom:1px solid var(--ln)}
+.hero{display:grid;gap:28px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}
+.hero p{color:var(--mu);margin:12px 0 0;max-width:60ch}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fig b{display:block;font:300 clamp(30px,4vw,46px)/1 "Inter Tight",sans-serif}
+.fig span{color:var(--mu);font-size:14px}
+.fig.next b{font:500 16px/1.35 Inter,"Noto Sans KR",sans-serif;color:var(--ac)}
+main.wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px;padding-top:28px;padding-bottom:60px}
+aside{background:var(--pn);border-radius:14px;padding:20px;align-self:start;position:sticky;top:16px}
+aside h2{font-size:22px;margin-bottom:14px}
+.f{margin-bottom:16px}
+.f>label,.f>.lb{display:block;font-size:14px;color:var(--mu);margin-bottom:6px}
+select{width:100%;min-height:44px;padding:8px 10px;background:var(--bg);border:1px solid var(--ln);border-radius:8px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.seg button{min-height:40px;padding:6px 12px;border:1px solid var(--ln);background:transparent;border-radius:999px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ac);color:#1a0f1f;border-color:var(--ac);font-weight:600}
+.sk{display:grid;grid-template-columns:7em minmax(0,1fr);align-items:center;gap:8px;margin-bottom:6px;font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.seg button{border-radius:6px;padding:4px 0;font-size:13px;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--du);border-color:var(--du);color:#fff}
+input[type=range]{width:100%;accent-color:var(--ac);min-height:36px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);margin-bottom:22px}
+.tabs a{padding:12px 16px;text-decoration:none;color:var(--mu);border-bottom:2px solid transparent;font-weight:600}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--ac)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--ac);color:#1a0f1f;font-weight:600}
+.btn.gh{background:transparent;border:1px solid var(--ln);color:var(--ink);font-weight:400}
+.btn:disabled{opacity:.5;cursor:wait}
+.st{color:var(--mu);font-size:14px}
+.note{background:var(--pn);border-left:3px solid var(--du);padding:12px 14px;border-radius:8px;color:var(--mu);font-size:14px;margin-bottom:18px}
+.note.err{border-color:var(--ac);color:var(--ink)}
+.trend{font-size:17px;margin:0 0 22px;max-width:70ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
+.job{border-top:1px solid var(--ln);padding:16px 0}
+.job .co{color:var(--mu);font-size:14px}
+.job h3{margin:2px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tags span{padding:2px 9px;border-radius:999px;background:var(--pn);color:var(--mu)}
+.tags span.k{background:transparent;border:1px solid var(--ln);color:var(--ink)}
+.tags span.weak{border-color:var(--ac);color:var(--ac)}
+.job .go{display:inline-block;margin-top:8px;font-size:14px}
+.rows .r{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2em;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}
+.rows .t{height:10px;background:var(--pn);border-radius:5px;overflow:hidden}
+.rows .t i{display:block;height:100%;background:var(--du)}
+.rows .r.weak .t i{background:var(--ac)}
+.rows .r.weak .n{color:var(--ac)}
+.portals{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.portals a{padding:8px 12px;border:1px solid var(--ln);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px}
+.src{font-size:13px;color:var(--mu);margin-top:14px}
+.src a{color:var(--mu)}
+.prog{display:flex;align-items:center;gap:12px;margin:14px 0 26px}
+.prog .t{flex:1;height:12px;background:var(--pn);border-radius:6px;overflow:hidden}
+.prog .t i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.ph{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid var(--ln)}
+.ph .wk{font:300 22px/1.1 "Inter Tight","Noto Sans KR",sans-serif;color:var(--ac)}
+.ph .goal{color:var(--mu);margin:4px 0 10px}
+.ph label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.ph input{width:20px;height:20px;margin-top:2px;accent-color:var(--ac);flex:none}
+.ph label.dn span{color:var(--mu);text-decoration:line-through}
+.ph .res{font-size:14px;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.ph .pj{margin-top:10px;font-size:14px;background:var(--pn);padding:10px 12px;border-radius:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--pn);border-radius:12px;padding:16px}
+.card p{margin:6px 0;color:var(--mu);font-size:14px}
+section.sub{margin-top:36px}
+footer{border-top:1px solid var(--ln);color:var(--mu);font-size:13px;padding:18px 0 30px}
+@media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static}.hero,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.figs{grid-template-columns:1fr 1fr}.fig.next{grid-column:1/-1}.ph{grid-template-columns:minmax(0,1fr);gap:6px}.rows .r{grid-template-columns:6.5em minmax(0,1fr) 2em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap hero">
+  <div>
+   <h1>AI·빅데이터 커리어 나침반</h1>
+   <p>목표 직무와 지금 실력을 고르면, 웹에서 지금 올라온 채용공고를 찾아 요구 기술을 정리하고 그 기술에 맞춘 주차별 커리큘럼을 짜 드립니다.</p>
+  </div>
+  <div class="figs">
+   <div class="fig"><b id="fJobs">0</b><span id="fJobsL">찾은 공고</span></div>
+   <div class="fig"><b id="fProg">0%</b><span>커리큘럼 진행률</span></div>
+   <div class="fig next"><b id="fNext">커리큘럼을 만들어 보세요</b><span>다음 할 일</span></div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <aside id="prof">
+  <h2>내 프로필</h2>
+  <div class="f"><label for="grade">학년</label><select id="grade"></select></div>
+  <div class="f"><span class="lb">목표 직무</span><div class="chips" id="roles"></div></div>
+  <div class="f"><label for="region">희망 지역</label><select id="region"></select></div>
+  <div class="f"><label for="hours">주당 공부 시간: <b id="hoursV"></b>시간</label><input type="range" id="hours" min="3" max="40" step="1"></div>
+  <div class="f"><label for="months">준비 기간</label><select id="months"><option value="3">3개월</option><option value="6">6개월</option><option value="12">12개월</option></select></div>
+  <div class="f"><span class="lb">현재 실력</span><div id="skills"></div></div>
+  <div class="st" id="saveSt">이 브라우저에 저장됩니다</div>
+ </aside>
+
+ <section>
+  <nav class="tabs"><a href="#jobs" id="tJobs">실시간 채용공고</a><a href="#plan" id="tPlan">맞춤 커리큘럼</a></nav>
+
+  <div id="vJobs">
+   <div class="bar">
+    <button class="btn" id="bJobs">지금 공고 검색</button>
+    <button class="btn gh" id="bStopJ" hidden>중지</button>
+    <span class="st" id="jSt"></span>
+   </div>
+   <div id="jNote"></div>
+   <p class="trend" id="trend"></p>
+   <div class="cols">
+    <div id="jobList"></div>
+    <div>
+     <h3>공고에서 많이 요구한 기술</h3>
+     <p class="st">분홍색은 내 실력이 '처음'이나 '기초'인 영역입니다.</p>
+     <div class="rows" id="skBars"></div>
+     <h3 style="margin-top:26px">채용 사이트에서 직접 보기</h3>
+     <div class="portals" id="portals"></div>
+    </div>
+   </div>
+   <div class="src" id="jSrc"></div>
+  </div>
+
+  <div id="vPlan" hidden>
+   <div class="bar">
+    <button class="btn" id="bPlan">AI로 커리큘럼 만들기</button>
+    <button class="btn gh" id="bBase">기본 로드맵 불러오기</button>
+    <button class="btn gh" id="bStopP" hidden>중지</button>
+    <span class="st" id="pSt"></span>
+   </div>
+   <div id="pNote"></div>
+   <p class="trend" id="pSum"></p>
+   <div class="prog"><div class="t"><i id="pBar" style="width:0"></i></div><span id="pTxt" class="st">0 / 0</span></div>
+   <div id="phases"></div>
+   <section class="sub" id="certBox"><h2>자격증</h2><div class="grid2" id="certs"></div></section>
+   <section class="sub" id="pfBox"><h2>포트폴리오 프로젝트</h2><div class="grid2" id="pf"></div></section>
+  </div>
+ </section>
+</main>
+<footer><div class="wrap">채용공고는 AI가 웹 검색으로 찾아 정리한 결과라 빠지거나 바뀐 내용이 있을 수 있습니다. 지원 전에 공고 원문에서 마감일과 자격 요건을 꼭 확인하세요.</div></footer>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>typeof u==='string'&&/^https:\/\//i.test(u)?u:'';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const ago=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<1?'방금':m<60?`${m}분 전`:m<1440?`${Math.round(m/60)}시간 전`:`${Math.round(m/1440)}일 전`};
+
+const GRADES=['1학년','2학년','3학년','4학년','졸업(예정)'];
+const REGIONS=['전국','서울','경기·인천','대전·충청','부산·경남','대구·경북','광주·전라','원격 근무 가능'];
+const ROLES=[
+ {id:'da',name:'데이터 분석가',kw:'데이터 분석가'},
+ {id:'de',name:'데이터 엔지니어',kw:'데이터 엔지니어'},
+ {id:'ds',name:'데이터 사이언티스트',kw:'데이터 사이언티스트'},
+ {id:'mle',name:'ML 엔지니어',kw:'머신러닝 엔지니어'},
+ {id:'llm',name:'LLM·생성형 AI',kw:'LLM 생성형 AI 엔지니어'},
+ {id:'ops',name:'MLOps',kw:'MLOps 엔지니어'},
+ {id:'rs',name:'AI 리서처',kw:'AI 리서치 엔지니어'}];
+const SKILLS=[
+ {id:'py',name:'Python',k:['python','파이썬','pandas','numpy']},
+ {id:'sql',name:'SQL·DB',k:['sql','mysql','postgre','oracle','bigquery','데이터베이스','nosql','mongodb']},
+ {id:'st',name:'통계·수학',k:['통계','statistic','수학','a/b','실험 설계','확률']},
+ {id:'ml',name:'머신러닝',k:['머신러닝','machine learning','scikit','xgboost','lightgbm','추천']},
+ {id:'dl',name:'딥러닝',k:['딥러닝','deep learning','pytorch','tensorflow','transformer','llm','nlp','vision','rag','hugging']},
+ {id:'cl',name:'클라우드·인프라',k:['aws','gcp','azure','docker','kubernetes','k8s','spark','airflow','kafka','hadoop','linux','클라우드','mlops','ci/cd']}];
+const LV=['처음','기초','중급','능숙'];
+const role=()=>ROLES.find(r=>r.id===S.p.role)||ROLES[0];
+const skillOf=name=>{const s=name.toLowerCase();return SKILLS.find(k=>k.k.some(w=>s.includes(w)))};
+
+const D={p:{grade:'3학년',role:'da',region:'전국',hours:12,months:6,sk:{py:1,sql:0,st:1,ml:0,dl:0,cl:0}},jobs:null,plan:null,done:{},ts:0};
+const merge=d=>({...D,...d,p:{...D.p,...(d&&d.p),sk:{...D.p.sk,...(d&&d.p&&d.p.sk)}},done:{...(d&&d.done)}});
+let S=D;
+try{const j=localStorage.getItem('aicareer');if(j)S=merge(JSON.parse(j))}catch(e){}
+
+let ref=null,dbReady=false,saveT=null,writing=Promise.resolve();
+function save(){
+ S.ts=Date.now();
+ try{localStorage.setItem('aicareer',JSON.stringify(S))}catch(e){}
+ if(!dbReady)return;
+ clearTimeout(saveT);
+ saveT=setTimeout(()=>{
+  const snap=JSON.parse(JSON.stringify(S));
+  writing=writing.then(()=>ref.set(snap)).then(()=>{$('saveSt').textContent='계정에 저장됨 · '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}).catch(()=>{$('saveSt').textContent='계정 저장 실패, 이 브라우저에는 저장됨'});
+ },700);
+}
+
+/* ---------- profile ---------- */
+function renderProfile(){
+ $('grade').innerHTML=GRADES.map(g=>`<option${g===S.p.grade?' selected':''}>${g}</option>`).join('');
+ $('region').innerHTML=REGIONS.map(g=>`<option${g===S.p.region?' selected':''}>${g}</option>`).join('');
+ $('roles').innerHTML=ROLES.map(r=>`<button type="button" data-role="${r.id}" aria-pressed="${r.id===S.p.role}">${r.name}</button>`).join('');
+ $('hours').value=S.p.hours;$('hoursV').textContent=S.p.hours;
+ $('months').value=String(S.p.months);
+ $('skills').innerHTML=SKILLS.map(s=>`<div class="sk"><span>${s.name}</span><div class="seg" role="group" aria-label="${s.name} 실력">${LV.map((l,i)=>`<button type="button" data-sk="${s.id}" data-lv="${i}" aria-pressed="${(S.p.sk[s.id]|0)===i}">${l}</button>`).join('')}</div></div>`).join('');
+}
+$('prof').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.role){S.p.role=b.dataset.role;}
+ else if(b.dataset.sk){S.p.sk[b.dataset.sk]=+b.dataset.lv;}
+ else return;
+ save();renderProfile();renderPortals();renderJobs();
+});
+$('prof').addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='grade')S.p.grade=t.value;
+ if(t.id==='region')S.p.region=t.value;
+ if(t.id==='months')S.p.months=+t.value;
+ if(t.id==='hours')S.p.hours=+t.value;
+ save();
+});
+$('hours').addEventListener('input',e=>{$('hoursV').textContent=e.target.value});
+
+/* ---------- AI ---------- */
+let sample=null,canSearch=false;
+const aiErr=e=>e&&e.code==='not_granted'?'AI 기능 사용이 허용되지 않았습니다. 허용 창이 뜨면 허용을 눌러 주세요.':e&&e.code==='rate_limited'?'잠시 사용량 한도에 걸렸습니다. 몇 분 뒤에 다시 시도해 주세요.':'AI 응답을 처리하지 못했습니다. 다시 시도해 주세요.'+(e&&e.message?` (${e.message})`:'');
+function timer(el,label){const t0=Date.now();const f=()=>{el.textContent=`${label}… ${Math.round((Date.now()-t0)/1000)}초 경과`};f();const id=setInterval(f,1000);return()=>clearInterval(id)}
+
+/* ---------- jobs ---------- */
+function renderPortals(){
+ const k=encodeURIComponent(role().kw.split(' ')[0]+' '+(role().kw.split(' ')[1]||''));
+ const P=[['사람인',`https://www.saramin.co.kr/zf_user/search?searchword=${k}`],['원티드',`https://www.wanted.co.kr/search?query=${k}`],['잡코리아',`https://www.jobkorea.co.kr/Search/?stext=${k}`],['링커리어 인턴',`https://linkareer.com/list/intern`],['고용24',`https://www.work24.go.kr`]];
+ $('portals').innerHTML=P.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('');
+}
+function renderJobs(){
+ const J=S.jobs;
+ $('fJobs').textContent=J?J.jobs.length:0;
+ $('fJobsL').textContent=J?`찾은 공고 · ${ago(J.at)}`:'찾은 공고';
+ if(!J){$('jobList').innerHTML='<p class="st">아직 검색한 공고가 없습니다. 위의 버튼을 누르면 AI가 웹에서 지금 모집 중인 공고를 찾아옵니다(보통 30초~1분).</p>';$('skBars').innerHTML='<p class="st">공고를 검색하면 표시됩니다.</p>';$('trend').textContent='';$('jSrc').innerHTML='';$('jSt').textContent='';return}
+ $('jSt').textContent=`${J.role} · ${J.region} · ${ago(J.at)} 검색`;
+ $('trend').textContent=J.trend||'';
+ const weak=n=>{const s=skillOf(n);return s&&(S.p.sk[s.id]|0)<=1};
+ $('jobList').innerHTML=J.jobs.length?J.jobs.map(j=>`<div class="job"><div class="co">${esc(j.company)}${j.source?' · '+esc(j.source):''}</div><h3>${esc(j.title)}</h3><div class="tags">${[j.location,j.career,j.deadline&&('마감 '+j.deadline)].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}${(j.skills||[]).slice(0,8).map(s=>`<span class="k${weak(s)?' weak':''}">${esc(s)}</span>`).join('')}</div>${url(j.url)?`<a class="go" href="${esc(j.url)}" target="_blank" rel="noopener">공고 원문 보기 →</a>`:''}</div>`).join(''):'<p class="st">조건에 맞는 공고를 찾지 못했습니다. 지역을 전국으로 바꾸거나 다른 직무로 검색해 보세요.</p>';
+ const cnt={};J.jobs.forEach(j=>new Set((j.skills||[]).map(s=>String(s).trim()).filter(Boolean)).forEach(s=>{cnt[s]=(cnt[s]||0)+1}));
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);const mx=top.length?top[0][1]:1;
+ $('skBars').innerHTML=top.length?top.map(([s,n])=>`<div class="r${weak(s)?' weak':''}"><span>${esc(s)}</span><div class="t"><i style="width:${n/mx*100}%"></i></div><span class="n">${n}</span></div>`).join(''):'<p class="st">기술 정보가 없습니다.</p>';
+ $('jSrc').innerHTML=(J.sources||[]).length?'검색 출처: '+J.sources.filter(s=>url(s.url)).slice(0,8).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`).join(' · '):'';
+}
+let jAbort=null;
+$('bJobs').addEventListener('click',async()=>{
+ if(!sample){$('jNote').innerHTML='<div class="note err">이 화면에서는 AI 검색을 쓸 수 없습니다. claude.ai에 로그인한 상태로 열어 주세요. 오른쪽의 채용 사이트 링크로 직접 찾아볼 수 있습니다.</div>';return}
+ const r=role(),p=S.p,lvl=p.grade==='졸업(예정)'||p.grade==='4학년'?'신입·인턴':'인턴·신입(채용연계형 인턴, 대학생 대상 프로그램 포함)';
+ const prompt=`오늘은 ${today()}이다. 웹 검색으로 한국에서 지금 모집 중인 "${r.kw}" 직무 채용공고를 찾아라.
+조건: ${lvl} 위주(부족하면 경력 1~3년 공고도 포함), 희망 지역 ${p.region}. 마감이 지난 공고는 제외. 사람인, 원티드, 잡코리아, 링커리어, 회사 채용 페이지 등에서 실제로 확인한 공고만 넣고 절대 지어내지 마라. 최대 10개.
+JSON 객체 하나만 출력하라:
+{"jobs":[{"company":"회사명","title":"공고 제목","location":"근무지","career":"신입/인턴/경력 n년 등","deadline":"YYYY-MM-DD 또는 상시채용","skills":["요구 또는 우대 기술, 짧은 이름"],"url":"https://공고 주소","source":"찾은 사이트"}],"trend":"이 직무의 최근 채용 시장 특징과 학생에게 주는 조언 2~3문장(한국어)"}`;
+ jAbort=new AbortController();$('bJobs').disabled=true;$('bStopJ').hidden=false;$('jNote').innerHTML='';
+ const stop=timer($('jSt'),'웹에서 공고 검색 중');
+ try{
+  const v=await sample.json(prompt,{webSearch:canSearch,cache:false,signal:jAbort.signal});
+  const jobs=(v&&Array.isArray(v.jobs)?v.jobs:[]).filter(j=>j&&j.title).map(j=>({company:String(j.company||''),title:String(j.title),location:String(j.location||''),career:String(j.career||''),deadline:String(j.deadline||''),skills:Array.isArray(j.skills)?j.skills.map(String).slice(0,12):[],url:String(j.url||''),source:String(j.source||'')}));
+  S.jobs={jobs,trend:String(v&&v.trend||''),sources:[],role:r.name,region:p.region,at:Date.now()};
+  if(!canSearch)$('jNote').innerHTML='<div class="note">이 계정에서는 웹 검색을 쓸 수 없어 AI가 알고 있는 정보로 답했습니다. 실제 모집 여부를 꼭 확인하세요.</div>';
+  save();
+ }catch(e){if(e&&e.name!=='AbortError'&&e.code!=='aborted')$('jNote').innerHTML=`<div class="note err">${esc(aiErr(e))}</div>`}
+ stop();$('bJobs').disabled=false;$('bStopJ').hidden=true;renderJobs();
+});
+$('bStopJ').addEventListener('click',()=>jAbort&&jAbort.abort());
+
+/* ---------- plan ---------- */
+const R={
+ py:{name:'점프 투 파이썬',url:'https://wikidocs.net/book/1'},
+ sql:{name:'프로그래머스 SQL 고득점 Kit',url:'https://school.programmers.co.kr/learn/challenges?tab=sql_practice_kit'},
+ kag:{name:'Kaggle Learn',url:'https://www.kaggle.com/learn'},
+ la:{name:'3Blue1Brown 선형대수',url:'https://www.3blue1brown.com/topics/linear-algebra'},
+ st:{name:'Khan Academy 통계와 확률',url:'https://www.khanacademy.org/math/statistics-probability'},
+ ng:{name:'Machine Learning Specialization (Coursera)',url:'https://www.coursera.org/specializations/machine-learning-introduction'},
+ fast:{name:'fast.ai Practical Deep Learning',url:'https://course.fast.ai'},
+ pt:{name:'PyTorch 튜토리얼',url:'https://pytorch.org/tutorials/'},
+ hf:{name:'Hugging Face Learn',url:'https://huggingface.co/learn'},
+ dez:{name:'Data Engineering Zoomcamp',url:'https://github.com/DataTalksClub/data-engineering-zoomcamp'},
+ mlz:{name:'MLOps Zoomcamp',url:'https://github.com/DataTalksClub/mlops-zoomcamp'},
+ boj:{name:'백준 온라인 저지',url:'https://www.acmicpc.net'},
+ git:{name:'Pro Git (한국어)',url:'https://git-scm.com/book/ko/v2'},
+ pw:{name:'Papers with Code',url:'https://paperswithcode.com'}
+};
+const ROLE_PH={
+ da:{t:'분석 역량과 비즈니스 감각',g:'지표를 정의하고 실험 결과를 해석해 의사결정으로 연결한다',k:['가설 검정, 신뢰구간, A/B 테스트 설계와 해석 연습','Tableau 또는 Power BI로 대시보드 2개 만들기','리텐션, 퍼널, 코호트 분석을 SQL로 직접 구현','비즈니스 지표(DAU, 전환율, LTV) 정의서 작성'],r:['st','kag'],p:'공공데이터나 Kaggle 이커머스 데이터로 퍼널·코호트 분석 리포트와 대시보드'},
+ de:{t:'데이터 파이프라인',g:'데이터를 모으고 옮기고 쌓는 시스템을 직접 만든다',k:['Linux 명령어와 쉘 스크립트, Docker 기초','Airflow로 매일 도는 ETL DAG 만들기','Spark로 대용량 데이터 집계, 파티셔닝 이해','클라우드 데이터 웨어하우스(BigQuery 등)와 데이터 모델링'],r:['dez','git'],p:'공공 API 데이터를 매일 수집해 DW에 적재하고 대시보드까지 잇는 파이프라인'},
+ ds:{t:'모델링과 실험',g:'문제를 정의하고 모델로 풀어 효과를 검증한다',k:['scikit-learn으로 회귀, 분류, 군집 모델 비교','교차검증, 피처 엔지니어링, 하이퍼파라미터 튜닝','Kaggle 대회 1개 참가 후 상위 노트북 리뷰','모델 결과를 비전공자에게 설명하는 리포트 작성'],r:['ng','kag'],p:'Kaggle 대회 참가와 문제 정의부터 검증까지 담은 분석 노트북'},
+ mle:{t:'머신러닝 시스템',g:'모델을 학습하고 서비스에 올린다',k:['scikit-learn과 PyTorch로 모델 학습 파이프라인 구성','FastAPI로 모델 추론 API 만들기','Docker로 패키징하고 클라우드에 배포','실험 관리(MLflow 등)와 모델 버전 관리'],r:['ng','pt','mlz'],p:'이미지 또는 텍스트 분류 모델을 학습해 API로 배포한 데모 서비스'},
+ llm:{t:'LLM 애플리케이션',g:'LLM으로 실제로 쓰이는 기능을 만든다',k:['Transformer 구조와 토크나이저 이해','LLM API 호출, 프롬프트 설계, 구조화 출력','임베딩과 벡터 DB로 RAG 검색 시스템 구현','답변 품질 평가셋을 만들고 개선 실험'],r:['hf','fast'],p:'학과 공지나 강의자료를 검색해 답하는 RAG 챗봇과 평가 리포트'},
+ ops:{t:'MLOps',g:'모델이 안정적으로 돌아가게 자동화한다',k:['Docker, Kubernetes 기초','MLflow로 실험 추적과 모델 레지스트리','GitHub Actions로 학습·배포 CI/CD','모델 모니터링과 데이터 드리프트 감지'],r:['mlz','git'],p:'재학습부터 배포, 모니터링까지 자동화한 MLOps 파이프라인'},
+ rs:{t:'딥러닝 연구 기초',g:'논문을 읽고 재현하며 연구 질문을 세운다',k:['딥러닝 수학(최적화, 확률, 선형대수) 복습','CNN, RNN, Transformer를 PyTorch로 직접 구현','관심 분야 최신 논문 주 1편 요약','논문 1편 재현하고 결과 비교'],r:['pt','pw','la'],p:'논문 재현 저장소와 개선 실험을 담은 기술 블로그 글'}
+};
+const CERTS={da:['ADsP','SQLD','빅데이터분석기사'],de:['SQLD','정보처리기사','AWS Certified Solutions Architect – Associate'],ds:['ADsP','빅데이터분석기사','SQLD'],mle:['빅데이터분석기사','정보처리기사','AWS Certified Machine Learning Engineer – Associate'],llm:['정보처리기사','SQLD','AWS Certified AI Practitioner'],ops:['정보처리기사','AWS Certified Solutions Architect – Associate','CKA (Kubernetes)'],rs:['빅데이터분석기사','정보처리기사','ADsP']};
+const CERT_WHY={'ADsP':'데이터 분석 기초 개념을 정리하기 좋고 저학년도 도전하기 쉽다','SQLD':'거의 모든 데이터 직무가 SQL을 요구해 서류에서 기본기를 보여 준다','빅데이터분석기사':'국가기술자격으로 통계·머신러닝 전반을 공인받는다','정보처리기사':'개발 기본기를 증명하는 대표 국가기술자격','AWS Certified Solutions Architect – Associate':'클라우드 인프라 설계 역량을 보여 준다','AWS Certified Machine Learning Engineer – Associate':'클라우드에서 ML을 운영하는 역량을 보여 준다','AWS Certified AI Practitioner':'생성형 AI와 클라우드 AI 서비스 기초를 정리한다','CKA (Kubernetes)':'쿠버네티스 운영 능력을 실습형 시험으로 증명한다'};
+
+function basePlan(){
+ const p=S.p,w=Math.round(p.months*4.33),rp=ROLE_PH[p.role]||ROLE_PH.da,sk=p.sk;
+ const parts=[{t:'프로그래밍 기초',g:'Python과 Git으로 혼자 코드를 짜고 관리할 수 있다',k:['Python 문법, 함수, 클래스 정리','자료구조와 알고리즘 기초 문제 주 5개','Git, GitHub로 매일 커밋하는 습관','선형대수, 확률통계 기초 개념 복습'],r:['py','git','boj'],p:'공공데이터를 불러와 요약 통계를 내는 Python 스크립트를 GitHub에 올리기',wt:sk.py>=2?1:2},
+  {t:'데이터 다루기',g:'SQL과 pandas로 원하는 데이터를 뽑고 정리하고 그린다',k:['SQL 조인, 집계, 윈도 함수 문제 풀이','pandas로 정제, 결측치 처리, 병합','matplotlib, seaborn으로 시각화','탐색적 데이터 분석(EDA) 노트북 2개 작성'],r:['sql','kag','st'],p:'관심 주제 데이터셋 EDA 리포트',wt:sk.sql>=2?1:2},
+  {...rp,k:rp.k,r:rp.r,p:rp.p,wt:3},
+  {t:'포트폴리오와 지원 준비',g:'프로젝트를 정리하고 실제로 지원한다',k:['대표 프로젝트 README와 회고 정리','이력서와 포트폴리오 페이지 작성','코딩 테스트와 SQL 테스트 대비','관심 기업 공고 분석 후 인턴·신입 지원'],r:['boj','sql'],p:'채용공고 요구 기술에 맞춘 이력서 1부와 지원 기업 리스트',wt:2}];
+ const tot=parts.reduce((a,b)=>a+b.wt,0);let s=1;
+ return{summary:`${p.grade} · ${role().name} 목표 · 주 ${p.hours}시간 · ${p.months}개월 기본 로드맵입니다. AI로 만들면 최신 공고에서 많이 요구한 기술을 반영해 더 자세하게 짜 드립니다.`,
+  phases:parts.map((x,i)=>{const n=i===parts.length-1?w-s+1:Math.max(1,Math.round(w*x.wt/tot));const o={title:x.t,weeks:`${s}~${s+n-1}주`,goal:x.g,tasks:x.k,resources:x.r.map(k=>R[k]),project:x.p};s+=n;return o}),
+  certs:(CERTS[p.role]||CERTS.da).map(n=>({name:n,why:CERT_WHY[n]||'',when:''})),
+  portfolio:[{title:rp.p,desc:'직무와 바로 연결되는 대표 프로젝트',stack:[]}],at:Date.now(),by:'base'};
+}
+
+function renderPlan(){
+ const P=S.plan;
+ if(!P){$('pSum').textContent='';$('phases').innerHTML='<p class="st">왼쪽 프로필을 고른 뒤 AI로 커리큘럼을 만들거나 기본 로드맵을 불러오세요.</p>';$('certBox').hidden=$('pfBox').hidden=true;updProg();return}
+ $('pSum').textContent=P.summary||'';
+ $('pSt').textContent=`${P.by==='ai'?'AI 생성':'기본 로드맵'} · ${ago(P.at)}`;
+ $('phases').innerHTML=P.phases.map((ph,i)=>`<div class="ph"><div class="wk">${esc(ph.weeks)}</div><div><h3>${esc(ph.title)}</h3><p class="goal">${esc(ph.goal)}</p>${(ph.tasks||[]).map((t,j)=>{const k=i+'-'+j,d=!!S.done[k];return`<label class="${d?'dn':''}"><input type="checkbox" data-k="${k}"${d?' checked':''}><span>${esc(t)}</span></label>`}).join('')}${(ph.resources||[]).length?`<div class="res">${ph.resources.map(r=>url(r&&r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name||r.url)}</a>`:`<span>${esc(r&&r.name)}</span>`).join('')}</div>`:''}${ph.project?`<div class="pj">미니 프로젝트 · ${esc(ph.project)}</div>`:''}</div></div>`).join('');
+ $('certBox').hidden=!(P.certs||[]).length;
+ $('certs').innerHTML=(P.certs||[]).map(c=>`<div class="card"><h3>${esc(c.name)}</h3><p>${esc(c.why)}</p>${c.when?`<p style="color:var(--ac)">${esc(c.when)}</p>`:''}</div>`).join('');
+ $('pfBox').hidden=!(P.portfolio||[]).length;
+ $('pf').innerHTML=(P.portfolio||[]).map(c=>`<div class="card"><h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p>${(c.stack||[]).length?`<div class="tags">${c.stack.map(s=>`<span class="k">${esc(s)}</span>`).join('')}</div>`:''}</div>`).join('');
+ updProg();
+}
+function updProg(){
+ const P=S.plan;let tot=0,dn=0,next='';
+ if(P)P.phases.forEach((ph,i)=>(ph.tasks||[]).forEach((t,j)=>{tot++;if(S.done[i+'-'+j])dn++;else if(!next)next=t}));
+ const pc=tot?Math.round(dn/tot*100):0;
+ $('pBar').style.width=pc+'%';$('pTxt').textContent=`${dn} / ${tot}`;$('fProg').textContent=pc+'%';
+ $('fNext').textContent=P?(next||'모든 할 일을 마쳤어요'):'커리큘럼을 만들어 보세요';
+}
+$('phases').addEventListener('change',e=>{
+ const k=e.target.dataset.k;if(!k)return;
+ if(e.target.checked)S.done[k]=1;else delete S.done[k];
+ e.target.closest('label').className=e.target.checked?'dn':'';
+ save();updProg();
+});
+function setPlan(pl){S.plan=pl;S.done={};save();renderPlan()}
+$('bBase').addEventListener('click',()=>setPlan(basePlan()));
+let pAbort=null;
+$('bPlan').addEventListener('click',async()=>{
+ if(!sample){$('pNote').innerHTML='<div class="note err">이 화면에서는 AI를 쓸 수 없어 기본 로드맵을 보여 드립니다.</div>';setPlan(basePlan());return}
+ const p=S.p,w=Math.round(p.months*4.33);
+ const top=S.jobs&&S.jobs.jobs.length?(()=>{const c={};S.jobs.jobs.forEach(j=>(j.skills||[]).forEach(s=>{c[s]=(c[s]||0)+1}));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]).join(', ')})():'';
+ const prompt=`너는 한국 대학 AI빅데이터공학과 학생을 돕는 커리어 코치다. 아래 학생에게 맞는 학습 커리큘럼을 한국어로 만들어라.
+- 학년: ${p.grade}
+- 목표 직무: ${role().name}
+- 현재 실력(0 처음 ~ 3 능숙): ${SKILLS.map(s=>s.name+' '+(p.sk[s.id]|0)).join(', ')}
+- 주당 공부 시간: ${p.hours}시간, 전체 기간: ${p.months}개월(약 ${w}주)
+${top?`- 최근 실제 채용공고에서 많이 요구한 기술: ${top}`:''}
+규칙: 4~6단계로 나누고 주차 범위가 1주차부터 ${w}주차까지 빈틈없이 이어지게 하라. 각 단계에 목표 한 문장, 체크할 수 있는 구체적인 할 일 4~6개, 실존하는 유명한 학습 자료 2~3개(정확한 https 주소, 모르면 url을 빈 문자열로), 단계를 마무리하는 미니 프로젝트 하나. 이미 능숙한 영역은 짧게, 약한 영역과 공고에서 많이 요구한 기술은 충분히. 주당 공부 시간에 맞는 분량으로. 한국 자격증(ADsP, SQLD, 빅데이터분석기사, 정보처리기사, 클라우드 자격증 등) 중 2~4개를 고르고 왜 필요한지와 이 기간 중 언제 준비하면 좋을지. 포트폴리오 프로젝트 3개.
+JSON 객체 하나만 출력하라:
+{"summary":"학생 상황에 맞춘 전략 2문장","phases":[{"title":"","weeks":"1~4주","goal":"","tasks":[""],"resources":[{"name":"","url":"https://"}],"project":""}],"certs":[{"name":"","why":"","when":""}],"portfolio":[{"title":"","desc":"","stack":[""]}]}`;
+ pAbort=new AbortController();$('bPlan').disabled=true;$('bStopP').hidden=false;$('pNote').innerHTML='';
+ const stop=timer($('pSt'),'커리큘럼 만드는 중');
+ try{
+  const v=await sample.json(prompt,{modelTier:'default',signal:pAbort.signal});
+  if(!v||!Array.isArray(v.phases)||!v.phases.length)throw new Error('형식이 맞지 않는 응답');
+  const A=a=>Array.isArray(a)?a:[];
+  setPlan({summary:String(v.summary||''),phases:v.phases.map(ph=>({title:String(ph.title||''),weeks:String(ph.weeks||''),goal:String(ph.goal||''),tasks:A(ph.tasks).map(String),resources:A(ph.resources).map(r=>({name:String(r&&r.name||''),url:String(r&&r.url||'')})),project:String(ph.project||'')})),certs:A(v.certs).map(c=>({name:String(c.name||''),why:String(c.why||''),when:String(c.when||'')})),portfolio:A(v.portfolio).map(c=>({title:String(c.title||''),desc:String(c.desc||''),stack:A(c.stack).map(String)})),at:Date.now(),by:'ai'});
+ }catch(e){if(e&&e.name!=='AbortError'&&e.code!=='aborted')$('pNote').innerHTML=`<div class="note err">${esc(aiErr(e))}</div>`}
+ stop();$('bPlan').disabled=false;$('bStopP').hidden=true;renderPlan();
+});
+$('bStopP').addEventListener('click',()=>pAbort&&pAbort.abort());
+
+/* ---------- routing ---------- */
+function route(){
+ const h=location.hash==='#plan'?'plan':'jobs';
+ $('vJobs').hidden=h!=='jobs';$('vPlan').hidden=h!=='plan';
+ $('tJobs').setAttribute('aria-current',h==='jobs'?'page':'false');$('tPlan').setAttribute('aria-current',h==='plan'?'page':'false');
+}
+addEventListener('hashchange',route);
+
+function renderAll(){renderProfile();renderPortals();renderJobs();renderPlan()}
+route();renderAll();
+
+/* ---------- capabilities ---------- */
+if(window.claude&&claude.use){
+ claude.use('sample').then(async s=>{
+  sample=s;
+  if(!s){$('jNote').innerHTML='<div class="note">AI 검색은 claude.ai에 로그인해 열었을 때 작동합니다. 지금은 채용 사이트 링크와 기본 로드맵을 쓸 수 있어요.</div>';return}
+  try{const l=await s.limits();canSearch=!!(l&&l.webSearch)}catch(e){}
+ }).catch(()=>{});
+ Promise.all([claude.use('db'),claude.use('user')]).then(async([db,user])=>{
+  if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  ref=db.doc(`data/users/${id}/state`);
+  const snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),10000))]);
+  const d=snap&&snap.exists?snap.data():null;
+  if(d&&(d.ts||0)>(S.ts||0)){S=merge(JSON.parse(JSON.stringify(d)));try{localStorage.setItem('aicareer',JSON.stringify(S))}catch(e){}renderAll()}
+  dbReady=true;$('saveSt').textContent='내 계정에 저장됩니다';
+  if(S.ts&&(!d||S.ts>(d.ts||0)))save();
+ }).catch(()=>{});
+}
+setInterval(()=>{if(S.jobs)$('fJobsL').textContent=`찾은 공고 · ${ago(S.jobs.at)}`},60000);
+}
+</script>
+</body>
+</html>

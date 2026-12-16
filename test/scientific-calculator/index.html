@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공학용 계산기</title>
+<meta name="claude:search" content="휴대용 공학용 계산기를 그대로 옮긴 웹 계산기입니다. 삼각·쌍곡선 함수, 로그와 지수, 거듭제곱근, 팩토리얼과 순열·조합, 분수↔소수 변환, 공학 표기, 변수와 M 메모리를 쓸 수 있습니다. 진회색 본체에 녹색 LCD와 SHIFT·ALPHA 키가 있고, 키보드로도 입력할 수 있습니다. scientific calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2448c4,#0f1c4d);--ink:#fff;--gold:#f0b93a;--red:#ff7a73}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans KR',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{padding-bottom:0!important;max-width:1100px;margin:auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700}
+header p{margin:0;max-width:60ch;opacity:.88}
+main{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start;max-width:1100px;margin:auto}
+
+/* calculator body */
+.calc{width:min(420px,100%);background:linear-gradient(170deg,#4a4d53,#2b2d31 28%,#1f2124);border-radius:30px 30px 48px 48px;padding:20px 16px 30px;box-shadow:0 34px 60px -22px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -7px 0 rgba(0,0,0,.4)}
+.top{display:flex;align-items:center;gap:8px;color:#d9dbe0;margin:0 4px 12px;font-family:'IBM Plex Sans Condensed',sans-serif}
+.top b{font-size:20px;font-style:italic}
+.top span{font-size:13px;opacity:.7}
+.solar{margin-left:auto;display:flex;gap:2px;width:96px;height:26px;padding:3px;background:#1a1412;border-radius:4px;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.12)}
+.solar i{flex:1;background:linear-gradient(#6a4636,#3e2a21)}
+.bezel{background:#151619;border-radius:14px;padding:12px;box-shadow:inset 0 2px 6px #000,0 1px 0 rgba(255,255,255,.1)}
+.lcd{background:linear-gradient(180deg,#d0dac2,#b6c3a4);color:#1d2418;border-radius:6px;padding:6px 10px 8px;font-family:'DotGothic16',ui-monospace,monospace;height:136px;display:grid;grid-template-rows:auto 1fr auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 4px 9px rgba(0,0,0,.18)}
+.st{display:flex;gap:10px;font-size:13px;height:18px;line-height:18px}
+.st .m{margin-left:auto}
+.in{font-size:22px;white-space:nowrap;overflow:hidden;position:relative;line-height:1.5;padding:2px 2px 0}
+.cr{display:inline-block;width:2px;height:1.05em;background:currentColor;vertical-align:-.15em;margin:0 -1px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.out{font-size:34px;white-space:nowrap;overflow:hidden;line-height:1.1;display:flex;justify-content:flex-end;align-items:flex-end;gap:8px}
+.out small{font-size:13px;margin-right:auto;align-self:center;white-space:normal;line-height:1.2}
+.out sup{font-size:.55em}
+.er{font-size:24px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;font-size:.62em;line-height:1.05;vertical-align:middle}
+.fr b{font-weight:400;padding:0 4px}
+.fr b:first-child{border-bottom:2px solid currentColor}
+
+/* keys */
+.g6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 6px;margin-top:14px}
+.g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 9px;margin-top:16px}
+.kc{appearance:none;background:none;border:0;padding:0;color:inherit;font:inherit;display:flex;flex-direction:column;gap:3px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lb{display:flex;font:600 13px/1 'IBM Plex Sans Condensed',sans-serif;height:14px;padding:0 1px;white-space:nowrap}
+.lb .s{color:var(--gold)}.lb .a{color:var(--red);margin-left:auto}
+.cap{display:grid;place-items:center;height:38px;border-radius:9px 9px 14px 14px;font:500 16px/1 'IBM Plex Sans KR',sans-serif;color:#f3f3f3;background:linear-gradient(#4d5056,#33353a);box-shadow:0 3px 0 #111214,0 5px 7px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .05s}
+.kc:active .cap,.kc.fl .cap{transform:translateY(2px);box-shadow:0 1px 0 #111214,inset 0 1px 0 rgba(255,255,255,.2)}
+.kc:focus-visible{outline:none}.kc:focus-visible .cap{outline:3px solid var(--gold);outline-offset:2px}
+.pill .cap{height:30px;border-radius:15px;font:600 13px/1 'IBM Plex Sans Condensed',sans-serif}
+.ys .cap{color:var(--gold)}.rs .cap{color:var(--red)}
+.calc.S .ys .cap{background:var(--gold);color:#1d1d1d}
+.calc.A .rs .cap{background:var(--red);color:#1d1d1d}
+.calc.S .lb .s{background:var(--gold);color:#1d1d1d;border-radius:3px;padding:0 2px}
+.calc.A .lb .a{background:var(--red);color:#1d1d1d;border-radius:3px;padding:0 2px}
+.num .cap{height:48px;font-size:22px;color:#1c1c1c;background:linear-gradient(#f6f4ef,#d8d5cd);box-shadow:0 3px 0 #85827b,0 5px 7px rgba(0,0,0,.45),inset 0 1px 0 #fff}
+.num.op .cap{font-size:24px}
+.num.sm .cap{font-size:16px}
+.num:active .cap,.num.fl .cap{box-shadow:0 1px 0 #85827b,inset 0 1px 0 #fff}
+.hot .cap{background:linear-gradient(#f2714f,#d24a2c);color:#fff;font-size:16px;font-weight:700;box-shadow:0 3px 0 #7d2614,0 5px 7px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.pad{grid-column:3/5;grid-row:1/3;justify-self:center;align-self:center;width:min(100%,104px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 30%,#5d6066,#2c2e32 70%);box-shadow:0 4px 0 #111214,0 7px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+.pad button{appearance:none;background:none;border:0;color:#e4e6ea;font-size:13px;cursor:pointer;border-radius:50%;touch-action:manipulation;padding:0}
+.pad button:active{color:var(--gold)}
+.pad button:focus-visible{outline:2px solid var(--gold)}
+.pad .u{grid-area:1/2}.pad .l{grid-area:2/1}.pad .r{grid-area:2/3}.pad .d{grid-area:3/2}
+.pad::after{content:"";grid-area:2/2;margin:28%;border-radius:50%;background:#26282b;box-shadow:inset 0 1px 2px #000}
+
+/* side panel */
+aside{flex:1 1 300px;max-width:440px}
+h2{font-size:22px;margin:0 0 12px;line-height:1.2}
+ol{list-style:none;margin:0 0 32px;padding:0;display:grid;gap:8px}
+ol button{width:100%;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 14px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:18px/1.3 'DotGothic16',ui-monospace,monospace;cursor:pointer;text-align:left}
+ol button:hover{background:rgba(255,255,255,.2)}
+ol button:focus-visible{outline:3px solid var(--gold)}
+ol button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+ol button b{font-weight:400;white-space:nowrap}
+ol button sup{font-size:.6em}
+.empty{opacity:.75;margin:0 0 32px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;margin:0;align-items:baseline}
+dt{font:600 14px/1 'IBM Plex Sans Condensed',sans-serif;background:rgba(255,255,255,.16);border-radius:6px;padding:5px 8px;white-space:nowrap;justify-self:start}
+dd{margin:0}
+.y{color:var(--gold)}.r{color:#ffb0ab}
+.note{font-size:14px;opacity:.8;margin:18px 0 0}
+@media(prefers-reduced-motion:reduce){.cr{animation:none}.cap{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>공학용 계산기</h1>
+  <p>삼각·로그·지수 함수, 순열과 조합, 분수 변환, 변수 메모리를 쓸 수 있어요. 키를 눌러도 되고 키보드로 입력해도 됩니다.</p>
+</header>
+<main class="band">
+  <div class="calc" id="calc">
+    <div class="top"><b>NX-91</b><span>공학용 계산기</span><span class="solar"><i></i><i></i><i></i><i></i></span></div>
+    <div class="bezel"><div class="lcd" aria-live="polite"><div class="st" id="st"></div><div class="in" id="in"></div><div class="out" id="out"></div></div></div>
+    <div class="g6" id="g6"></div>
+    <div class="g5" id="g5"></div>
+  </div>
+  <aside>
+    <h2>최근 계산</h2>
+    <div id="hist"></div>
+    <h2>사용법</h2>
+    <dl>
+      <dt class="y">SHIFT</dt><dd>키 위 왼쪽의 노란 기능을 씁니다 (sin⁻¹, x!, 10ˣ 등).</dd>
+      <dt class="r">ALPHA</dt><dd>키 위 오른쪽의 빨간 변수(A–E, X, Y, M)를 입력합니다.</dd>
+      <dt>MODE</dt><dd>각도 단위를 D(도) → R(라디안) → G(그레이드) 순으로 바꿉니다. SHIFT+MODE는 메모리 전체 삭제.</dd>
+      <dt>hyp</dt><dd>다음 sin·cos·tan을 쌍곡선 함수로 바꿉니다.</dd>
+      <dt>S⇔D</dt><dd>결과를 분수와 소수로 번갈아 보여 줍니다.</dd>
+      <dt>ENG</dt><dd>결과를 10³ 단위의 공학 표기로 바꿉니다.</dd>
+      <dt>STO</dt><dd>SHIFT+RCL 다음 변수 키를 누르면 현재 결과를 그 변수에 저장합니다.</dd>
+      <dt>M+ / M−</dt><dd>결과를 M에 더하거나 뺍니다.</dd>
+      <dt>▲ ▼</dt><dd>이전 계산을 다시 불러옵니다. ◀ ▶는 커서를 옮겨 식을 고칩니다.</dd>
+      <dt>키보드</dt><dd>숫자 · + - * / ^ ( ) ! , Enter는 =, Backspace는 DEL, Esc는 AC. s c t l n r p e a는 sin cos tan log ln √ π e Ans.</dd>
+    </dl>
+    <p class="note">처음 화면의 2×sin(30)+√(16)은 예시 계산이에요.</p>
+  </aside>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DISP = {add:'+',sub:'−',neg:'-',mul:'×',div:'÷',sq:'²',cube:'³',inv:'⁻¹',fact:'!',nPr:'P',nCr:'C',E:'ᴇ',pi:'π',e:'e',Ans:'Ans',ran:'Ran#','pow(':'^(','root(':'ˣ√(','tenx(':'10^(','ex(':'e^(','sqrt(':'√(','cbrt(':'∛(','abs(':'Abs(','asin(':'sin⁻¹(','acos(':'cos⁻¹(','atan(':'tan⁻¹(','asinh(':'sinh⁻¹(','acosh(':'cosh⁻¹(','atanh(':'tanh⁻¹('};
+const disp = t => DISP[t] ?? (/^v[A-Z]$/.test(t) ? t[1] : t);
+const HYP = {'sin(':'sinh(','cos(':'cosh(','tan(':'tanh(','asin(':'asinh(','acos(':'acosh(','atan(':'atanh('};
+const CONT = new Set(['add','sub','mul','div','sq','cube','inv','fact','pow(','root(','nPr','nCr']);
+
+// keys: l=label, s=shift label, a=alpha label, c/cs/ca=actions, k=class
+const TOP = [
+  {l:'SHIFT',c:'#shift',k:'pill ys'},{l:'ALPHA',c:'#alpha',k:'pill rs'},
+  {l:'MODE',s:'CLR',c:'#mode',cs:'#clr',k:'pill'},{l:'ON',c:'#ac',k:'pill'},
+  {l:'x⁻¹',s:'x!',c:'inv',cs:'fact'},{l:'nCr',s:'nPr',c:'nCr',cs:'nPr'},
+  {l:'xʸ',s:'ˣ√',c:'pow(',cs:'root('},{l:'log',s:'10ˣ',c:'log(',cs:'tenx('},
+  {l:'√',s:'∛',c:'sqrt(',cs:'cbrt('},{l:'x²',s:'x³',c:'sq',cs:'cube'},
+  {l:'(−)',a:'A',c:'neg',ca:'vA'},{l:'hyp',a:'B',c:'#hyp',ca:'vB'},
+  {l:'ln',s:'eˣ',c:'ln(',cs:'ex('},{l:'Abs',c:'abs('},
+  {l:'sin',s:'sin⁻¹',a:'C',c:'sin(',cs:'asin(',ca:'vC'},{l:'cos',s:'cos⁻¹',a:'D',c:'cos(',cs:'acos(',ca:'vD'},
+  {l:'tan',s:'tan⁻¹',a:'E',c:'tan(',cs:'atan(',ca:'vE'},{l:'(',a:'Y',c:'(',ca:'vY'},
+  {l:')',a:'X',c:')',ca:'vX'},{l:'S⇔D',c:'#sd'},
+  {l:'RCL',s:'STO',c:'#rcl',cs:'#sto'},{l:'ENG',c:'#eng'},{l:'π',c:'pi'},{l:'e',c:'e'},
+  {l:'Ran#',c:'ran'},{l:'M+',s:'M−',a:'M',c:'#mp',cs:'#mm',ca:'vM'}
+];
+const BOT = [
+  ...'789'.split('').map(d=>({l:d,c:d,k:'num'})),{l:'DEL',c:'#del',k:'hot'},{l:'AC',s:'CLR',c:'#ac',cs:'#clr',k:'hot'},
+  ...'456'.split('').map(d=>({l:d,c:d,k:'num'})),{l:'×',c:'mul',k:'num op'},{l:'÷',c:'div',k:'num op'},
+  ...'123'.split('').map(d=>({l:d,c:d,k:'num'})),{l:'+',c:'add',k:'num op'},{l:'−',c:'sub',k:'num op'},
+  {l:'0',c:'0',k:'num'},{l:'.',c:'.',k:'num'},{l:'×10ˣ',c:'E',k:'num sm'},{l:'Ans',c:'Ans',k:'num sm'},{l:'=',c:'#eq',k:'num op'}
+];
+const KEYS = [...TOP, ...BOT];
+const keyHTML = (k, i) => `<button class="kc ${k.k||''}" data-k="${i}" aria-label="${k.l}"><span class="lb"><span class="s">${k.s||''}</span><span class="a">${k.a||''}</span></span><span class="cap">${k.l}</span></button>`;
+$('g6').innerHTML = TOP.map(keyHTML).join('') +
+  '<div class="pad"><button class="u" data-p="#up" aria-label="위">▲</button><button class="l" data-p="#left" aria-label="왼쪽">◀</button><button class="r" data-p="#right" aria-label="오른쪽">▶</button><button class="d" data-p="#down" aria-label="아래">▼</button></div>';
+$('g5').innerHTML = BOT.map((k, i) => keyHTML(k, i + TOP.length)).join('');
+
+const st = {tok:[], cur:0, shift:false, alpha:false, hyp:false, sto:false, rcl:false, mode:'D', ans:0, last:0,
+  vars:{A:0,B:0,C:0,D:0,E:0,X:0,Y:0,M:0}, shown:false, err:null, msg:'', note:'', frac:false, eng:false, hist:[], hi:null};
+
+// ---------- math ----------
+const MATH = {m:1};
+const toR = x => st.mode === 'D' ? x * Math.PI / 180 : st.mode === 'G' ? x * Math.PI / 200 : x;
+const fromR = r => st.mode === 'D' ? r * 180 / Math.PI : st.mode === 'G' ? r * 200 / Math.PI : r;
+const SIN = {0:0,30:.5,90:1,150:.5,180:0,210:-.5,270:-1,330:-.5};
+function trig(kind, x) {
+  if (st.mode === 'R') {
+    if (kind === 'tan' && Math.abs(Math.cos(x)) < 1e-15) throw MATH;
+    const v = Math[kind](x);
+    return Math.abs(v) < 1e-15 ? 0 : v;
+  }
+  const deg = st.mode === 'D' ? x : x * 0.9;
+  let r = ((deg % 360) + 360) % 360;
+  if (kind === 'cos') r = (r + 90) % 360;
+  if (kind === 'tan') {
+    const q = r % 180;
+    if (q === 0) return 0;
+    if (q === 90) throw MATH;
+    if (q === 45) return 1;
+    if (q === 135) return -1;
+    return Math.tan(deg * Math.PI / 180);
+  }
+  if (r in SIN) return SIN[r];
+  return Math.sin(r * Math.PI / 180);
+}
+const isInt = n => Number.isInteger(n);
+function fact(n) { if (n < 0 || !isInt(n) || n > 69) throw MATH; let f = 1; for (let i = 2; i <= n; i++) f *= i; return f; }
+function nPr(n, r) { if (!isInt(n) || !isInt(r) || r < 0 || r > n || n >= 1e10) throw MATH; let p = 1; for (let i = 0; i < r; i++) p *= n - i; return p; }
+function nCr(n, r) { if (!isInt(n) || !isInt(r) || r < 0 || r > n || n >= 1e10) throw MATH; r = Math.min(r, n - r); let c = 1; for (let i = 1; i <= r; i++) c = c * (n - r + i) / i; return Math.round(c); }
+function root(n, y) { if (n === 0) throw MATH; if (y < 0 && isInt(n) && n % 2 !== 0) return -((-y) ** (1 / n)); return y ** (1 / n); }
+const FN = {
+  '(': x => x, 'abs(': Math.abs,
+  'sin(': x => trig('sin', x), 'cos(': x => trig('cos', x), 'tan(': x => trig('tan', x),
+  'asin(': x => fromR(Math.asin(x)), 'acos(': x => fromR(Math.acos(x)), 'atan(': x => fromR(Math.atan(x)),
+  'sinh(': Math.sinh, 'cosh(': Math.cosh, 'tanh(': Math.tanh, 'asinh(': Math.asinh, 'acosh(': Math.acosh, 'atanh(': Math.atanh,
+  'log(': Math.log10, 'ln(': Math.log, 'sqrt(': Math.sqrt, 'cbrt(': Math.cbrt, 'tenx(': x => 10 ** x, 'ex(': Math.exp
+};
+const POST = {sq: x => x * x, cube: x => x ** 3, inv: x => { if (x === 0) throw MATH; return 1 / x; }, fact};
+const CONST = {pi: () => Math.PI, e: () => Math.E, Ans: () => st.ans, ran: () => Math.round(Math.random() * 1000) / 1000};
+const isVar = t => /^v[A-Z]$/.test(t || '');
+const isDig = t => /^[0-9.]$/.test(t || '');
+
+function calc(T) {
+  let i = 0;
+  const pk = () => T[i];
+  const syn = () => { throw {s:1, at:i}; };
+  const starts = t => t !== undefined && (isDig(t) || t === 'E' || t in CONST || isVar(t) || t in FN);
+  const close = () => { if (pk() === ')') i++; else if (i < T.length) syn(); };
+  function add() { let v = mul(); for (;;) { const t = pk(); if (t === 'add') { i++; v += mul(); } else if (t === 'sub') { i++; v -= mul(); } else return v; } }
+  function mul() {
+    let v = un();
+    for (;;) {
+      const t = pk();
+      if (t === 'mul') { i++; v *= un(); }
+      else if (t === 'div') { i++; const r = un(); if (r === 0) throw MATH; v /= r; }
+      else if (starts(t)) v *= comb();
+      else return v;
+    }
+  }
+  function un() { const t = pk(); if (t === 'sub' || t === 'neg') { i++; return -un(); } if (t === 'add') { i++; return un(); } return comb(); }
+  function comb() { let v = post(); while (pk() === 'nPr' || pk() === 'nCr') { const o = T[i++]; v = (o === 'nPr' ? nPr : nCr)(v, post()); } return v; }
+  function post() {
+    let v = prim();
+    for (;;) {
+      const t = pk();
+      if (t in POST) { i++; v = POST[t](v); }
+      else if (t === 'pow(' || t === 'root(') { i++; const b = add(); close(); v = t === 'pow(' ? v ** b : root(v, b); }
+      else return v;
+    }
+  }
+  function num() {
+    let s = '';
+    while (isDig(pk())) s += T[i++];
+    if (pk() === 'E') {
+      i++;
+      if (s === '') s = '1';
+      let ex = '';
+      if (pk() === 'sub' || pk() === 'neg') { i++; ex = '-'; }
+      let d = '';
+      while (/^[0-9]$/.test(pk() || '')) d += T[i++];
+      if (!d) syn();
+      s += 'e' + ex + d;
+    }
+    if (!/^(\d+\.?\d*|\.\d+)(e-?\d+)?$/.test(s)) syn();
+    return parseFloat(s);
+  }
+  function prim() {
+    const t = pk();
+    if (t === undefined) syn();
+    if (isDig(t) || t === 'E') return num();
+    i++;
+    if (t in CONST) return CONST[t]();
+    if (isVar(t)) return st.vars[t[1]];
+    if (t in FN) { const a = add(); close(); return FN[t](a); }
+    i--; syn();
+  }
+  const v = add();
+  if (i < T.length) syn();
+  return v;
+}
+
+function run() {
+  try {
+    const v = calc(st.tok);
+    if (!Number.isFinite(v)) throw MATH;
+    const r = Number(v.toPrecision(15));
+    return Object.is(r, -0) ? 0 : r;
+  } catch (e) {
+    if (e && e.s) { st.err = 'Syntax ERROR'; st.cur = Math.min(e.at, st.tok.length); }
+    else { st.err = 'Math ERROR'; st.cur = st.tok.length; }
+    return null;
+  }
+}
+
+// ---------- formatting ----------
+const trim = s => s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s;
+function toFrac(v, maxK = 1e5) {
+  if (!Number.isFinite(v) || isInt(v) || Math.abs(v) >= 1e10) return null;
+  const x = Math.abs(v);
+  let h0 = 0, h1 = 1, k0 = 1, k1 = 0, y = x;
+  for (let n = 0; n < 40; n++) {
+    const a = Math.floor(y);
+    [h0, h1] = [h1, a * h1 + h0];
+    [k0, k1] = [k1, a * k1 + k0];
+    if (k1 > maxK) return null;
+    if (Math.abs(x - h1 / k1) < 1e-12 * Math.max(1, x)) return [Math.sign(v) * h1, k1];
+    y = 1 / (y - a);
+    if (!Number.isFinite(y)) break;
+  }
+  return null;
+}
+function fmt(v, frac, eng) {
+  if (frac) { const f = toFrac(v); if (f) return `${f[0] < 0 ? '-' : ''}<span class="fr"><b>${Math.abs(f[0])}</b><b>${f[1]}</b></span>`; }
+  if (v === 0) return '0';
+  const a = Math.abs(v), sg = v < 0 ? '-' : '';
+  if (eng) {
+    let e = Math.floor(Math.log10(a) / 3) * 3;
+    let m = a / 10 ** e;
+    if (m >= 1000) { m /= 1000; e += 3; }
+    return sg + trim(m.toPrecision(10)) + (e ? `×10<sup>${e}</sup>` : '');
+  }
+  const s = a.toPrecision(10);
+  if (a >= 1e10 || a < 1e-6 || s.includes('e')) {
+    const [m, e] = a.toExponential(9).split('e');
+    return sg + trim(m) + `×10<sup>${+e}</sup>`;
+  }
+  return sg + trim(s);
+}
+const IRR = t => (t in FN && t !== '(' && t !== 'abs(') || ['pi', 'e', 'ran', 'pow(', 'root('].includes(t);
+const autoFrac = (T, v) => !!toFrac(v, 1000) && T.some(t => t === 'div' || t === 'inv') && !T.some(IRR);
+
+// ---------- actions ----------
+function ins(t) {
+  if (st.hyp && HYP[t]) t = HYP[t];
+  st.hyp = false; st.hi = null; st.msg = '';
+  if (st.err) st.err = null;
+  if (st.shown) {
+    st.shown = false; st.note = '';
+    st.tok = CONT.has(t) ? ['Ans', t] : [t];
+    st.cur = st.tok.length;
+    return;
+  }
+  st.tok.splice(st.cur, 0, t);
+  st.cur++;
+}
+function result(v, note) {
+  st.ans = v; st.last = v; st.shown = true; st.err = null;
+  st.eng = false; st.frac = autoFrac(st.tok, v); st.note = note || '';
+  save();
+}
+function value() {
+  if (st.shown) return st.last;
+  if (!st.tok.length) return null;
+  return run();
+}
+function cmd(c) {
+  const n = st.tok.length;
+  st.msg = '';
+  switch (c) {
+    case '#eq': {
+      if (!n) return;
+      const v = run(); if (v === null) return;
+      result(v);
+      const h = st.hist[st.hist.length - 1];
+      if (!h || h.t.join() !== st.tok.join()) { st.hist.push({t:[...st.tok], v}); if (st.hist.length > 30) st.hist.shift(); }
+      else h.v = v;
+      st.hi = null; save(); break;
+    }
+    case '#ac': Object.assign(st, {tok:[], cur:0, shown:false, err:null, hyp:false, sto:false, rcl:false, note:'', hi:null}); break;
+    case '#del':
+      if (st.err) { st.err = null; break; }
+      if (st.shown) { st.shown = false; st.cur = n; }
+      if (st.cur > 0) { st.tok.splice(st.cur - 1, 1); st.cur--; }
+      break;
+    case '#left':
+      if (st.err) st.err = null;
+      else if (st.shown) { st.shown = false; st.cur = n; }
+      else st.cur = Math.max(0, st.cur - 1);
+      break;
+    case '#right':
+      if (st.err) st.err = null;
+      else if (st.shown) { st.shown = false; st.cur = 0; }
+      else st.cur = Math.min(n, st.cur + 1);
+      break;
+    case '#up': case '#down': {
+      const L = st.hist.length; if (!L) return;
+      if (st.hi === null) st.hi = L;
+      st.hi = c === '#up' ? Math.max(0, st.hi - 1) : Math.min(L - 1, st.hi + 1);
+      load(st.hi); break;
+    }
+    case '#mode': st.mode = {D:'R', R:'G', G:'D'}[st.mode]; save(); break;
+    case '#clr':
+      Object.keys(st.vars).forEach(k => st.vars[k] = 0);
+      Object.assign(st, {ans:0, last:0, hist:[], hi:null, tok:[], cur:0, shown:false, err:null, note:''});
+      st.msg = '메모리를 모두 지웠어요'; save(); break;
+    case '#hyp': st.hyp = !st.hyp; break;
+    case '#sto': st.sto = true; st.rcl = false; break;
+    case '#rcl': st.rcl = true; st.sto = false; break;
+    case '#mp': case '#mm': {
+      const v = value(); if (v === null) return;
+      st.vars.M = Number((st.vars.M + (c === '#mp' ? v : -v)).toPrecision(15));
+      result(v, c === '#mp' ? 'M+' : 'M−'); break;
+    }
+    case '#sd': if (st.shown && toFrac(st.last)) { st.frac = !st.frac; st.eng = false; } break;
+    case '#eng': if (st.shown) { st.eng = !st.eng; st.frac = false; } break;
+  }
+}
+function store(name) {
+  const v = value(); if (v === null) return;
+  st.vars[name] = v;
+  result(v, '→' + name);
+}
+function load(i) {
+  const h = st.hist[i]; if (!h) return;
+  st.tok = [...h.t]; st.cur = st.tok.length; st.last = h.v; st.shown = true; st.err = null; st.note = '';
+  st.eng = false; st.frac = autoFrac(st.tok, h.v);
+}
+function act(a) { if (a[0] === '#') cmd(a); else ins(a); }
+
+function press(k) {
+  if (k.c === '#shift') { st.shift = !st.shift; st.alpha = false; return render(); }
+  if (k.c === '#alpha') { st.alpha = !st.alpha; st.shift = false; return render(); }
+  if (st.sto || st.rcl) {
+    const was = st.sto; st.sto = st.rcl = false; st.shift = st.alpha = false;
+    if (k.ca) { if (was) store(k.ca[1]); else ins(k.ca); return render(); }
+  }
+  const a = st.shift ? k.cs : st.alpha ? k.ca : k.c;
+  st.shift = st.alpha = false;
+  if (a) act(a);
+  render();
+}
+
+// ---------- render ----------
+const calcEl = $('calc'), inEl = $('in'), outEl = $('out');
+function render() {
+  calcEl.classList.toggle('S', st.shift);
+  calcEl.classList.toggle('A', st.alpha);
+  const flags = [st.shift && 'S', st.alpha && 'A', st.vars.M !== 0 && 'M', st.sto && 'STO', st.rcl && 'RCL', st.hyp && 'hyp', st.shown && st.frac && 'a/b', st.shown && st.eng && 'ENG'].filter(Boolean);
+  $('st').innerHTML = flags.map(f => `<span>${f}</span>`).join('') + `<span class="m">${st.mode}</span>`;
+  const editing = !st.shown && !st.err;
+  const cr = '<i class="cr"></i>';
+  let h = '';
+  st.tok.forEach((t, j) => { if (editing && j === st.cur) h += cr; h += disp(t); });
+  if (editing && st.cur === st.tok.length) h += cr;
+  inEl.innerHTML = h;
+  const c = inEl.querySelector('.cr');
+  if (c) {
+    if (c.offsetLeft < inEl.scrollLeft + 8) inEl.scrollLeft = c.offsetLeft - 16;
+    else if (c.offsetLeft > inEl.scrollLeft + inEl.clientWidth - 8) inEl.scrollLeft = c.offsetLeft - inEl.clientWidth + 16;
+  } else inEl.scrollLeft = 0;
+  if (st.err) outEl.innerHTML = `<small>AC 지우기<br>◀ ▶ 식 고치기</small><span class="er">${st.err}</span>`;
+  else if (st.msg) outEl.innerHTML = `<small>${st.msg}</small>`;
+  else if (st.shown) outEl.innerHTML = (st.note ? `<small>${st.note}</small>` : '') + fmt(st.last, st.frac, st.eng);
+  else outEl.innerHTML = '';
+  renderHist();
+}
+function renderHist() {
+  const H = st.hist;
+  if (!H.length) { $('hist').innerHTML = '<p class="empty">아직 계산 기록이 없어요.</p>'; return; }
+  const rows = H.map((x, i) => ({x, i})).slice(-8).reverse();
+  $('hist').innerHTML = '<ol>' + rows.map(({x, i}) => `<li><button data-h="${i}"><span>${x.t.map(disp).join('')}</span><b>= ${fmt(x.v, autoFrac(x.t, x.v), false)}</b></button></li>`).join('') + '</ol>';
+}
+
+// ---------- events ----------
+function flash(el) { if (!el) return; el.classList.add('fl'); setTimeout(() => el.classList.remove('fl'), 110); }
+calcEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k) press(KEYS[+b.dataset.k]);
+  else if (b.dataset.p) { st.shift = st.alpha = false; cmd(b.dataset.p); render(); }
+});
+$('hist').addEventListener('click', e => {
+  const b = e.target.closest('button[data-h]'); if (!b) return;
+  st.hi = +b.dataset.h; load(st.hi); render();
+});
+const KB = {'+':'add','-':'sub','*':'mul','x':'mul','/':'div','^':'pow(','(':'(',')':')','!':'fact','.':'.',
+  p:'pi',e:'e',s:'sin(',c:'cos(',t:'tan(',l:'log(',n:'ln(',r:'sqrt(',a:'Ans',Enter:'#eq','=':'#eq',
+  Backspace:'#del',Escape:'#ac',Delete:'#ac',ArrowLeft:'#left',ArrowRight:'#right',ArrowUp:'#up',ArrowDown:'#down'};
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('aside') && e.key === 'Enter') return;
+  const a = /^[0-9]$/.test(e.key) ? e.key : KB[e.key];
+  if (!a) return;
+  if (e.key === 'Enter' && e.target.closest && e.target.closest('.calc button')) e.target.blur();
+  e.preventDefault();
+  st.shift = st.alpha = st.sto = st.rcl = false;
+  act(a); render();
+  const i = KEYS.findIndex(k => k.c === a);
+  if (i >= 0) flash(calcEl.querySelector(`[data-k="${i}"]`));
+});
+
+// ---------- persistence ----------
+const SK = 'nx91-calc';
+function snap() { return {vars:st.vars, ans:st.ans, mode:st.mode, hist:st.hist}; }
+function save() { try { localStorage.setItem(SK, JSON.stringify(snap())); } catch (_) {} }
+function start(data) {
+  let d = data && data.vars ? data : null;
+  if (!d) { try { d = JSON.parse(localStorage.getItem(SK) || 'null'); } catch (_) { d = null; } }
+  if (d && d.vars) {
+    Object.assign(st.vars, d.vars);
+    st.ans = +d.ans || 0; st.mode = ['D', 'R', 'G'].includes(d.mode) ? d.mode : 'D';
+    st.hist = Array.isArray(d.hist) ? d.hist.filter(h => h && Array.isArray(h.t) && typeof h.v === 'number') : [];
+  }
+  if (st.hist.length) { st.hi = st.hist.length - 1; load(st.hi); st.ans = st.last; }
+  else {
+    st.tok = ['2','mul','sin(','3','0',')','add','sqrt(','1','6',')'];
+    st.cur = st.tok.length;
+    const m = st.mode; st.mode = 'D'; cmd('#eq'); st.mode = m;
+  }
+  render();
+}
+window.claude?.hot?.snapshot?.(snap);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
