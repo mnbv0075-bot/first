@@ -2,49 +2,223 @@
 
 ROS 2 `ament_python` 패키지 `midterm`과, 함께 만든 웹 페이지 세 개를 모은 저장소예요.
 
-> 아래 사진은 실제 화면을 캡처한 것이고, 공부일지 사진 속 기록은 보여 주기용 예시 데이터예요.
+## 한눈에 보기
+
+| 결과물 | 한 줄 설명 | 사용한 것 | 파일 |
+|---|---|---|---|
+| ✈️ 공부일지 | 집중 한 번을 비행 한 번으로 바꾼 공부 타이머 + 기록장 | HTML · CSS · JavaScript, SVG 세계지도, Web Audio, localStorage | [`test/study-log/index.html`](test/study-log/index.html) |
+| 🧮 공학용 계산기 | 실제 계산기처럼 생긴 공학용 계산기 | HTML · CSS · JavaScript (직접 만든 수식 해석기) | [`test/scientific-calculator/index.html`](test/scientific-calculator/index.html) |
+| 💼 커리어 나침반 | 채용공고를 찾아 커리큘럼을 짜 주는 페이지 | HTML · CSS · JavaScript, Claude AI 웹 검색 | [`test/ai-career-app/index.html`](test/ai-career-app/index.html) |
+| 🤖 ROS 2 패키지 | 토픽으로 값을 주고받는 노드들 | Python, rclpy, std_msgs | [`midterm/`](midterm/) |
+
+세 웹 페이지의 공통점:
+- **파일 하나로 끝:** HTML 파일 하나에 CSS(디자인)와 JavaScript(동작)가 모두 들어 있어요.
+- **설치 없음:** 빌드 도구나 프레임워크(React 등)를 쓰지 않아서, 파일을 더블클릭해 브라우저로 열면 바로 돼요.
+
+> 📷 아래 사진은 실제 화면을 캡처한 것이에요. 공부일지 사진 속 할 일, 기록, 도장은 보여 주기용 예시 데이터예요.
+
+---
 
 ## ✈️ 공부일지: 비행 집중 타이머
 
-목적지, 집중 시간, 과목을 고르면 탑승권이 나와요. 이륙하면 세계지도 위로 비행기가 날아가고, 끝까지 집중하면 도착 도장이 찍혀요. 할 일, 공부 기록, 하루 순공부시간, 뽀모도로 휴식이 함께 있어요.
+공부할 시간을 정하고 이륙하면 세계지도 위로 비행기가 날아가요. 끝까지 집중하면 도착한 도시의 도장이 찍히고, 그 시간이 오늘의 순공부시간으로 쌓여요.
 
-- 파일: [`test/study-log/index.html`](test/study-log/index.html)
-- 설명서: [`test/study-log/CLAUDE.md`](test/study-log/CLAUDE.md)
+### 📷 사진으로 보는 사용 순서
 
-| 메인(체크인) | 휴대폰 |
+#### ① 체크인 (메인 화면)
+
+<img src="docs/screenshots/study-main.png" width="720">
+
+| 위치 | 무엇인가요 |
 |---|---|
-| <img src="docs/screenshots/study-main.png" width="520"> | <img src="docs/screenshots/study-mobile.png" width="260"> |
+| 위쪽 파란 띠 왼쪽 | **세계지도.** 점 하나가 공항 하나예요. 빨간 점이 지금 있는 곳, 흰 점선이 갈 경로예요. 흐린 점은 아직 잠긴 목적지예요. |
+| 위쪽 오른쪽 카드 | **체크인.** 목적지, 집중 시간(25·50·90분 또는 직접 입력), 과목(좌석 등급), 이번에 공부할 것을 고르고 **탑승권 받기**를 눌러요. |
+| 가운데 | **오늘 순공부시간**과 목표 달성 막대, 오늘 완주한 비행 수, 긴 휴식까지 남은 비행(점 4개) |
+| 왼쪽 카드 | **체크리스트(할 일).** 과목별 색 태그, 체크하면 줄이 그어지고, 못 끝낸 일은 다음 날 "이월"로 남아요. |
+| 오른쪽 카드 | **비행 일지(공부 기록).** 몇 시에, 어떤 과목을, 몇 분, 어디서 어디로 날았는지와 메모. 타이머 없이 한 공부도 직접 기록할 수 있어요. |
+| 아래 | **최근 7일 순공 막대**(세로선 = 하루 목표), **여권 도장**(그날 도착한 도시), **과목별 시간** |
 
-| 탑승권 | 비행 중 | 도착 |
-|---|---|---|
-| <img src="docs/screenshots/study-pass.png" width="300"> | <img src="docs/screenshots/study-flight.png" width="300"> | <img src="docs/screenshots/study-arrive.png" width="300"> |
+#### ② 탑승권
+
+<img src="docs/screenshots/study-pass.png" width="720">
+
+- 출발·도착 공항 코드, 편명, 탑승 시각, 도착 예정 시각, 게이트, 좌석이 나와요.
+- 아래에는 실제 거리와 진짜 비행기로 걸리는 시간도 보여 줘요.
+- **탑승권 뜯고 이륙**을 누르면 오른쪽 조각이 찢겨 나가는 애니메이션 뒤에 타이머가 시작돼요.
+
+#### ③ 비행 중
+
+<img src="docs/screenshots/study-flight.png" width="720">
+
+| 위치 | 무엇인가요 |
+|---|---|
+| 지도 | 실제 **대권 항로**(지구에서 가장 짧은 길)를 따라 비행기가 이동해요. 주황색 선은 지나온 길, 점선은 남은 길이에요. |
+| 왼쪽 아래 큰 숫자 | **남은 시간**과 진행률 막대 |
+| 그 아래 | 진행률, 도착 예정 시각, 고도, 남은 거리 (고도와 거리는 재미로 보여 주는 값) |
+| 오른쪽 위 | 비행 단계(이륙 → 상승 → 순항 → 하강 → 착륙 준비), 편명, 과목 |
+| 오른쪽 아래 버튼 | 일시정지 · 기내 소음(+볼륨) · 전체 지도 · 순수 모드(화면 정리) · 전체 화면 · 메인 보기 · 착륙(중간에 내리기) |
+
+#### ④ 도착
+
+<img src="docs/screenshots/study-arrive.png" width="720">
+
+- 도착 도장과 이번 비행 정보가 나와요.
+- **이번 비행에서 공부한 것**을 적으면 비행 일지에 저장돼요.
+- **라운지에서 휴식**을 누르면 뽀모도로 휴식(5분, 4번째마다 15분)이 시작돼요.
+
+#### ⑤ 휴대폰 화면
+
+<img src="docs/screenshots/study-mobile.png" width="300">
+
+화면 폭이 좁으면 지도 → 체크인 → 기록 순서로 한 줄씩 쌓여요.
+
+### 🛠 사용한 기술
+
+| 기술 | 어디에 썼나요 |
+|---|---|
+| **HTML / CSS** | 화면 구조와 디자인. `light-dark()`로 라이트·다크 테마를 함께 지원해요. |
+| **JavaScript** | 타이머, 기록, 통계 등 모든 동작 |
+| **SVG** | 세계지도, 비행 경로, 비행기 아이콘 그리기 |
+| **jsvectormap 지도 데이터** | 나라 모양 좌표만 가져와 직접 그렸어요 (라이브러리 기능은 안 씀) |
+| **Web Audio API** | 도착 알림음, 비행기 안 같은 "기내 소음"을 소리 파일 없이 코드로 만들어요 |
+| **localStorage** | 브라우저에 기록 저장 (새로고침해도 유지) |
+| **claude.ai 저장소** | claude.ai에서 열면 내 계정에 저장돼서 다른 기기에서도 이어서 볼 수 있어요 |
+| **Google Fonts** | Noto Sans KR(한글), Outfit(숫자) |
+
+### 💡 핵심 코드 쉽게 보기
+
+**1. 타이머가 어긋나지 않는 이유: "남은 시간"이 아니라 "끝나는 시각"을 저장**
+
+```js
+// 이륙할 때: 지금 + 25분 = 끝나는 시각을 기억
+t.end = Date.now() + t.left * 1000;
+
+// 매번 화면을 그릴 때: 끝나는 시각 - 지금 = 남은 시간
+const remain = () => t.run ? Math.max(0, (t.end - Date.now()) / 1000) : t.left;
+```
+
+1초마다 1씩 빼는 방식은 다른 탭을 보고 있으면 브라우저가 느리게 돌려서 시간이 밀려요. 끝나는 시각을 저장해 두면 언제 계산해도 정확하고, 페이지를 닫았다 열어도 이어져요.
+
+**2. 위도·경도를 지도 위 좌표로 바꾸기**
+
+```js
+const proj = (lat, lng) => {
+  const x = RE * (lng - CM) * RD;                                   // 경도 → 가로 위치
+  const y = -RE * Math.log(Math.tan((45 + 0.4 * lat) * RD)) / 0.8;  // 위도 → 세로 위치 (밀러 투영법)
+  return [(x - BX0) / (BX1 - BX0) * MW, (y - BY0) / (BY1 - BY0) * MH];
+};
+```
+
+둥근 지구를 평평한 지도에 펴는 공식(지도 투영법)이에요. 서울(37.46, 126.44) 같은 공항 좌표를 넣으면 지도 그림 위의 점 위치가 나와요.
+
+**3. 비행기가 날아가는 길: 대권 항로**
+
+```js
+// 두 공항을 지구 위 3D 점으로 바꾼 뒤, 그 사이를 구면 위에서 고르게 나눔
+const s1 = Math.sin((1 - t) * d) / Math.sin(d), s2 = Math.sin(t * d) / Math.sin(d);
+p = [s1*A[0] + s2*B[0], s1*A[1] + s2*B[1], s1*A[2] + s2*B[2]];
+```
+
+지구는 둥글어서 가장 짧은 길은 지도에서 휘어진 곡선으로 보여요. 그래서 서울 → 이스탄불 경로가 위로 볼록해요. 진행률(0~1)에 맞는 점에 비행기를 놓고, 다음 점 방향으로 비행기를 돌려요.
+
+**4. 기내 소음을 코드로 만들기**
+
+```js
+for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random()*2 - 1)) / 1.02; d[i] = last * 3.5; }
+filter.type = 'lowpass'; filter.frequency.value = 480;   // 높은 소리는 깎아서 낮게 웅웅거리게
+```
+
+무작위 소리를 부드럽게 이어 붙이고(갈색 잡음), 높은 소리를 걸러서 비행기 안의 낮은 엔진 소리처럼 만들었어요.
+
+---
 
 ## 🧮 공학용 계산기 (NX-91)
 
-삼각·로그·지수 함수, 순열과 조합, 분수 변환, 변수 메모리를 쓸 수 있는 계산기예요.
-
-- 파일: [`test/scientific-calculator/index.html`](test/scientific-calculator/index.html)
-
 <img src="docs/screenshots/calculator.png" width="720">
+
+| 위치 | 무엇인가요 |
+|---|---|
+| 왼쪽 계산기 | 실제 공학용 계산기처럼 만든 화면. 버튼 위 노란 글씨는 **SHIFT**, 빨간 글씨는 **ALPHA**를 누른 뒤 쓰는 기능이에요. |
+| 화면(초록색 LCD) | 위 줄은 입력한 식, 아래 줄은 답. 오른쪽 위 `D`는 각도 단위(도)예요. |
+| 오른쪽 | 최근 계산 기록과 키 사용법. 키보드로도 입력할 수 있어요. |
+
+**할 수 있는 것:** 사칙연산, sin·cos·tan(도/라디안/그레이드), log·ln, 거듭제곱·제곱근, 팩토리얼, 순열(nPr)·조합(nCr), 분수 ↔ 소수 변환, 공학 표기(ENG), 변수 A~E·X·Y·M 저장, 이전 계산 다시 불러오기
+
+### 🛠 사용한 기술
+
+| 기술 | 어디에 썼나요 |
+|---|---|
+| **HTML / CSS** | 계산기 몸체, 버튼 입체감, LCD 화면 |
+| **JavaScript** | 수식을 직접 해석해서 계산 (`eval` 같은 위험한 기능을 쓰지 않음) |
+| **localStorage** | 변수, 계산 기록, 각도 모드 저장 |
+
+### 💡 핵심 코드 쉽게 보기
+
+**수식 해석기: 곱셈을 덧셈보다 먼저 계산하게 만드는 방법**
+
+```js
+function add() { let v = mul(); /* + 와 - 처리 */ }   // 가장 나중에 계산
+function mul() { let v = un();  /* × 와 ÷ 처리 */ }   // 그다음
+function un()  { /* -2 같은 음수 부호 */ }
+function post(){ /* x², x!, 거듭제곱 */ }
+function prim(){ /* 숫자, π, sin( ... ) */ }           // 가장 먼저 계산
+```
+
+`2×sin(30)+√(16)`을 읽을 때 `add`가 `mul`을 부르고, `mul`이 `un`을 부르는 식으로 계단처럼 내려가요. 아래 단계일수록 먼저 계산되니까 자연스럽게 **괄호 → 함수 → 곱셈 → 덧셈** 순서가 지켜져요. 이런 방식을 **재귀 하향 파서**라고 해요. `2π`처럼 곱하기 기호를 생략한 식도 곱셈으로 알아봐요.
+
+> 디자인은 실제 공학용 계산기를 참고했지만, 상표는 쓰지 않고 가상의 이름 "NX-91"을 썼어요.
+
+---
 
 ## 💼 AI·빅데이터 커리어 나침반
 
-목표 직무와 실력을 고르면 채용공고의 요구 기술을 정리하고 주차별 커리큘럼을 짜 주는 페이지예요.
-
-- 파일: [`test/ai-career-app/index.html`](test/ai-career-app/index.html)
-
 <img src="docs/screenshots/career-app.png" width="720">
+
+| 위치 | 무엇인가요 |
+|---|---|
+| 왼쪽 "내 프로필" | 학년, 목표 직무, 희망 지역, 주당 공부 시간, 준비 기간, 기술별 현재 실력을 골라요. |
+| 위쪽 숫자 | 찾은 공고 수, 커리큘럼 진행률, 다음 할 일 |
+| 실시간 채용공고 탭 | **지금 공고 검색**을 누르면 AI가 웹에서 모집 중인 공고를 찾아오고, 공고에서 많이 요구한 기술을 정리해요. 분홍색은 내 실력이 부족한 기술이에요. |
+| 맞춤 커리큘럼 탭 | 부족한 기술을 채우는 주차별 공부 계획 |
+
+### 🛠 사용한 기술
+
+| 기술 | 어디에 썼나요 |
+|---|---|
+| **HTML / CSS / JavaScript** | 화면과 동작 |
+| **Claude AI (`claude.use('sample')`)** | 웹 검색으로 채용공고를 찾고, 커리큘럼을 만들어요 (claude.ai에서 열었을 때만) |
+| **claude.ai 저장소 (`db`)** | 내 프로필과 진행 상황을 계정에 저장 |
+| **localStorage** | 브라우저에도 함께 저장 |
+
+### 💡 핵심 코드 쉽게 보기
+
+```js
+const v = await sample.json(prompt, { webSearch: canSearch });   // (요약) AI에게 "이 조건의 채용공고를 찾아 줘"
+```
+
+AI가 찾아 온 글은 그대로 화면에 넣지 않고 `esc()`로 특수문자를 바꾼 뒤 보여 줘요. 링크는 `url()`로 안전한 주소인지 확인해요. 이상한 코드가 섞여 와도 실행되지 않게 막는 장치예요.
+
+---
 
 ## 🤖 ROS 2 패키지 `midterm`
 
+로봇 프로그램끼리 **토픽**(이름 붙은 통신 채널)으로 값을 주고받는 연습용 노드들이에요.
+
 | 실행 파일 | 하는 일 |
 |---|---|
-| `float_publisher` / `float_subscriber` | `/float_count`에 0.5초마다 0.1씩 늘어나는 값을 주고받음 |
-| `obstacle_pub` / `obstacle_sub` | `/dist_monitor`로 장애물 거리를 20Hz로 주고받고 10개 평균을 계산 |
+| `float_publisher` → `float_subscriber` | `/float_count`에 0.5초마다 0.1씩 늘어나는 숫자를 보내고 받아서 출력 |
+| `obstacle_pub` → `obstacle_sub` | `/dist_monitor`로 장애물까지 거리를 1초에 20번 보내고, 받는 쪽은 최근 10개 평균을 계산 |
 | `ttc_calc` / `ttc_alert` | 충돌까지 남은 시간(TTC) 계산과 경고 (작성 중) |
 
+| 사용한 것 | 설명 |
+|---|---|
+| **Python + rclpy** | ROS 2를 파이썬으로 쓰는 라이브러리 |
+| **std_msgs/Float32, String** | 숫자와 글자를 보내는 기본 메시지 형식 |
+| **colcon** | ROS 2 패키지 빌드 도구 |
+
 ```bash
-colcon build --packages-select midterm
-source install/setup.bash
-ros2 run midterm float_publisher
+colcon build --packages-select midterm   # 빌드
+source install/setup.bash                # 환경 설정
+ros2 run midterm float_publisher         # 보내는 쪽 실행
+ros2 run midterm float_subscriber        # (새 터미널에서) 받는 쪽 실행
 ```
