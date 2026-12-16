@@ -6,9 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is the `test/` folder of a ROS 2 `ament_python` package named `midterm`. The package root is the parent directory (`..`), which holds `package.xml`, `setup.py`, `setup.cfg`, `resource/midterm` and the node sources in `../midterm/`. The git repository is rooted at the package root (`..`), not at `test/`.
 
-Two standalone web pages that are unrelated to ROS also live here:
+Three standalone web pages that are unrelated to ROS also live here:
 - `ai-career-app/index.html`: a career-planning app.
 - `scientific-calculator/index.html`: a scientific calculator.
+- `study-log/index.html`: a study journal with a Pomodoro timer. It has its own `study-log/CLAUDE.md`.
 
 ## ROS 2 package (`midterm`)
 
