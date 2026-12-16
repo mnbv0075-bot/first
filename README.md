@@ -32,6 +32,12 @@
 25분 집중은 서울에서 도쿄까지의 비행, 휴식은 공항 라운지.
 타이머에 여행을 입히고, 할 일과 공부 기록, 순공부시간 통계까지 한곳에 모았습니다.
 
+### ▶ 실제 동작 화면
+
+<img src="docs/screenshots/study-demo.gif" width="720">
+
+체크인 → 탑승권 → 탑승권을 뜯고 이륙 → 서울에서 이스탄불까지 비행 → 도착 도장 순서로 움직여요.
+
 <img src="docs/screenshots/study-main.png" width="720">
 
 ## 😀 주요 기능
@@ -181,6 +187,12 @@ test/study-log/index.html
 **"손에 익은 공학용 계산기를 그대로 브라우저에 옮기면 어떨까?"**
 
 버튼 배치, SHIFT·ALPHA 기능, LCD 화면까지 실제 계산기처럼 만들고, 계산은 직접 만든 수식 해석기로 처리했습니다.
+
+### ▶ 실제 동작 화면
+
+<img src="docs/screenshots/calc-demo.gif" width="560">
+
+`2×sin(30)+√(16)`을 입력해 5가 나오고, 이어서 `1÷3+1÷6`이 분수 `1/2`로 계산되는 모습이에요.
 
 <img src="docs/screenshots/calculator.png" width="720">
 
