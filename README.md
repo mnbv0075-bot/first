@@ -3,6 +3,8 @@
 > 영화 제목만 검색하면, AI가 실제 리뷰들을 읽고
 > "이 영화 볼만한가?"를 대신 판단해주는 웹 서비스
 
+> 📂 다른 프로젝트(공부일지, 공학용 계산기, 커리어 나침반, ROS 2)는 [아래 포트폴리오](#portfolio)에서 사진과 함께 볼 수 있어요.
+
 ---
 
 ## 1. 왜 만들었나요?
@@ -111,3 +113,57 @@ python -m uvicorn movie_search:app --reload
 
 
 
+```
+
+---
+
+<a id="portfolio"></a>
+
+# 🗂 다른 프로젝트
+
+> 브라우저에서 바로 열리는 웹 서비스 세 개와 ROS 2 패키지입니다.
+> 코드와 자세한 설명은 [`midterm` 브랜치](https://github.com/mnbv0075-bot/first/tree/midterm)에 있습니다.
+
+## ✈️ 공부일지: 비행 집중 타이머
+
+> 공부할 시간을 정하고 이륙하면 세계지도 위로 비행기가 날아가고,
+> 끝까지 집중하면 도착한 도시의 도장이 찍히는 공부 타이머 + 기록장
+
+<img src="docs/portfolio/study-main.png" width="720">
+
+| 탑승권 | 비행 중 | 도착 |
+|:---:|:---:|:---:|
+| <img src="docs/portfolio/study-pass.png" width="260"> | <img src="docs/portfolio/study-flight.png" width="260"> | <img src="docs/portfolio/study-arrive.png" width="260"> |
+| 편명·게이트·좌석이 적힌 탑승권.<br>"뜯고 이륙"으로 타이머 시작 | 실제 대권 항로를 따라 비행기가 이동.<br>남은 시간·진행률·도착 예정 시각 | 도착 도장과 공부 메모,<br>라운지에서 뽀모도로 휴식 |
+
+- **주요 기능** : 세계지도 목적지 선택, 집중 시간 25·50·90분, 기내 소음, 순수 모드, 세계일주 해제(3회·8회), 할 일·공부 기록·하루 순공부시간·7일 그래프
+- **사용 기술** : HTML · CSS · JavaScript, SVG 세계지도, Web Audio API, localStorage
+- **코드** : [`test/study-log/index.html`](https://github.com/mnbv0075-bot/first/blob/midterm/test/study-log/index.html)
+
+## 🧮 공학용 계산기 NX-91
+
+> 실제 공학용 계산기처럼 생기고 동작하는 웹 계산기
+
+<img src="docs/portfolio/calculator.png" width="720">
+
+- **주요 기능** : 삼각·로그·지수 함수, 순열·조합, 분수 ↔ 소수 변환, 공학 표기, 변수 메모리, 계산 기록, 키보드 입력
+- **사용 기술** : HTML · CSS · JavaScript (직접 만든 재귀 하향 수식 해석기, `eval` 미사용)
+- **코드** : [`test/scientific-calculator/index.html`](https://github.com/mnbv0075-bot/first/blob/midterm/test/scientific-calculator/index.html)
+
+## 💼 AI·빅데이터 커리어 나침반
+
+> 목표 직무와 실력을 고르면 AI가 채용공고를 찾아 요구 기술을 정리하고 주차별 커리큘럼을 짜 주는 서비스
+
+<img src="docs/portfolio/career-app.png" width="720">
+
+- **주요 기능** : 프로필 설정, 실시간 채용공고 검색, 요구 기술 분석, 맞춤 커리큘럼, 채용 사이트 바로가기
+- **사용 기술** : HTML · CSS · JavaScript, Claude AI 웹 검색, localStorage
+- **코드** : [`test/ai-career-app/index.html`](https://github.com/mnbv0075-bot/first/blob/midterm/test/ai-career-app/index.html)
+
+## 🤖 ROS 2 패키지 midterm
+
+> 로봇 프로그램끼리 토픽으로 값을 주고받는 연습용 노드
+
+- **주요 기능** : `/float_count` 숫자 송수신, `/dist_monitor` 장애물 거리 20Hz 송수신과 10개 평균, TTC(충돌까지 남은 시간) 계산 (작성 중)
+- **사용 기술** : Python, rclpy, std_msgs, colcon
+- **코드** : [`midterm/`](https://github.com/mnbv0075-bot/first/tree/midterm/midterm)
