@@ -129,6 +129,12 @@ python -m uvicorn movie_search:app --reload
 > 공부할 시간을 정하고 이륙하면 세계지도 위로 비행기가 날아가고,
 > 끝까지 집중하면 도착한 도시의 도장이 찍히는 공부 타이머 + 기록장
 
+### ▶ 실제 동작 화면
+
+<img src="docs/portfolio/study-demo.gif" width="720">
+
+체크인 → 탑승권 → 탑승권을 뜯고 이륙 → 서울에서 이스탄불까지 비행 → 도착 도장 순서로 움직여요.
+
 <img src="docs/portfolio/study-main.png" width="720">
 
 | 탑승권 | 비행 중 | 도착 |
@@ -143,6 +149,12 @@ python -m uvicorn movie_search:app --reload
 ## 🧮 공학용 계산기 NX-91
 
 > 실제 공학용 계산기처럼 생기고 동작하는 웹 계산기
+
+### ▶ 실제 동작 화면
+
+<img src="docs/portfolio/calc-demo.gif" width="560">
+
+`2×sin(30)+√(16)`을 입력해 5가 나오고, 이어서 `1÷3+1÷6`이 분수 `1/2`로 계산되는 모습이에요.
 
 <img src="docs/portfolio/calculator.png" width="720">
 
