@@ -1,0 +1,56 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Malgun Gothic", sans-serif;
+  background: #f4f5f7;
+  color: #1f2430;
+}
+
+header {
+  background: #1f2a44;
+  color: #fff;
+  padding: 24px 32px;
+}
+
+header h1 { margin: 0 0 4px; font-size: 24px; }
+header .sub { margin: 0; color: #c9d1e3; }
+
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+
+.filters { display: flex; gap: 8px; margin-bottom: 12px; }
+
+.filter-btn {
+  padding: 6px 14px;
+  border: 1px solid #c5cad6;
+  background: #fff;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: #1f2a44;
+  color: #fff;
+  border-color: #1f2a44;
+}
+
+.count { margin: 0 0 12px; color: #555; }
+
+/* 카드: 모서리는 각지고, 카드 사이 간격은 좁은 상태 */
+.card-list { display: flex; flex-direction: column; gap: 2px; }
+
+.card {
+  background: #fff;
+  border: 1px solid #d9dde5;
+  padding: 12px 16px;
+}
+
+.card h2 { margin: 6px 0 4px; font-size: 17px; }
+.card .meta { margin: 0; font-size: 13px; color: #777; }
+
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 8px;
+  background: #e8ecf5;
+  color: #1f2a44;
+}

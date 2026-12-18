@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학교 공지 미니페이지</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>학교 공지 미니페이지</h1>
+    <p class="sub">이번 주 공지를 분류별로 모아 봅니다.</p>
+  </header>
+
+  <main>
+    <div class="filters">
+      <button class="filter-btn active" data-category="전체">전체</button>
+      <button class="filter-btn" data-category="학사">학사</button>
+      <button class="filter-btn" data-category="장학">장학</button>
+      <button class="filter-btn" data-category="취업">취업</button>
+    </div>
+
+    <p class="count">공지 <strong id="count">0</strong>건</p>
+
+    <section class="card-list">
+      <article class="card" data-category="학사">
+        <span class="tag">학사</span>
+        <h2>2027학년도 1학기 일반전과 시행 안내</h2>
+        <p class="meta">수업학적팀 · 마감 2027-01-07</p>
+      </article>
+
+      <article class="card" data-category="학사">
+        <span class="tag">학사</span>
+        <h2>2027학년도 1학기 휴학 및 복학 신청안내</h2>
+        <p class="meta">수업학적팀 · 마감 2027-02-26</p>
+      </article>
+
+      <article class="card" data-category="장학">
+        <span class="tag">장학</span>
+        <h2>2027학년도 1학기 국가장학금 1차 신청 안내</h2>
+        <p class="meta">학생지원팀 · 마감 2026-12-30</p>
+      </article>
+
+      <article class="card" data-category="취업">
+        <span class="tag">취업</span>
+        <h2>겨울방학 기업 현장실습 참여자 모집</h2>
+        <p class="meta">취업지원팀 · 마감 2026-12-23</p>
+      </article>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

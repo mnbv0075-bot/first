@@ -1,0 +1,13 @@
+# 비밀값
+.env
+# 실행할 때마다 바뀌는 결과물
+__pycache__/
+*.pdf
+log.txt
+run_log.txt
+notices*.csv
+report.html
+jobs.json
+jobs.csv
+seen_ids.json
+dashboard.html
